@@ -3,6 +3,7 @@
 namespace App\Services\VoBinh;
 
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class KiemKeVoBinhService
@@ -24,9 +25,9 @@ class KiemKeVoBinhService
             ]);
         }
 
-        if ($soVoThucTe < 0) {
+        if ($soVoThucTe < 0 || $soVoThucTe > 4294967295) {
             throw ValidationException::withMessages([
-                'so_vo_thuc_te' => 'Số vỏ không được âm.',
+                'so_vo_thuc_te' => 'Số vỏ không hợp lệ.',
             ]);
         }
 
@@ -36,7 +37,6 @@ class KiemKeVoBinhService
             $nguoiThucHienId,
             $ghiChu
         ) {
-            // Chỉ chấp nhận thương hiệu có sản phẩm nước bình.
             $sanPhamHopLe = DB::table('sanpham')
                 ->where('co_vo_binh', 1)
                 ->whereRaw('LOWER(TRIM(thuong_hieu)) = ?', [
@@ -70,40 +70,51 @@ class KiemKeVoBinhService
                 ]);
             }
 
-            if ($tonKho->da_kiem_ke) {
-                throw ValidationException::withMessages([
-                    'kiem_ke' =>
-                        'Thương hiệu đã kiểm kê đầu kỳ. Không thể kiểm kê lại.',
-                ]);
-            }
-
-            $maNguon = 'KIEMKE-DAUKY-' . $tonKho->id;
+            $lanDau = !(bool) $tonKho->da_kiem_ke;
+            $tonTruoc = $lanDau ? 0 : (int) $tonKho->so_vo_rong;
+            $tonSau = $soVoThucTe;
+            $now = now();
 
             DB::table('tonkhovobinh')
                 ->where('id', $tonKho->id)
                 ->update([
-                    'so_vo_rong' => $soVoThucTe,
+                    'so_vo_rong' => $tonSau,
                     'da_kiem_ke' => true,
-                    'updated_at' => now(),
+                    'updated_at' => $now,
                 ]);
+
+            if ($lanDau) {
+                $loaiBienDong = 'kiem_ke_dau_ky';
+                $soLuongChenhLech = $tonSau;
+                $ghiChuMacDinh = 'Kiểm kê tồn vỏ đầu kỳ';
+                $maNguon = 'KIEMKE-DAUKY-' . $tonKho->id;
+            } else {
+                $chenhLech = $tonSau - $tonTruoc;
+                $loaiBienDong = $chenhLech >= 0
+                    ? 'dieu_chinh_tang'
+                    : 'dieu_chinh_giam';
+                $soLuongChenhLech = abs($chenhLech);
+                $ghiChuMacDinh = 'Kiểm kê cập nhật tồn vỏ (' . $tonTruoc . ' -> ' . $tonSau . ')';
+                $maNguon = 'KIEMKE-' . $tonKho->id . '-' . $now->format('YmdHis') . '-' . Str::upper(Str::random(4));
+            }
 
             DB::table('lichsutonvobinh')->insert([
                 'ton_kho_vo_binh_id' => $tonKho->id,
-                'loai_bien_dong' => 'kiem_ke_dau_ky',
-                'so_luong' => $soVoThucTe,
-                'ton_truoc' => 0,
-                'ton_sau' => $soVoThucTe,
+                'loai_bien_dong' => $loaiBienDong,
+                'so_luong' => $soLuongChenhLech,
+                'ton_truoc' => $tonTruoc,
+                'ton_sau' => $tonSau,
                 'ma_tham_chieu' => $maNguon,
                 'ma_nguon' => $maNguon,
                 'nguoi_thuc_hien_id' => $nguoiThucHienId,
-                'ghi_chu' => $ghiChu ?: 'Kiểm kê tồn vỏ đầu kỳ',
-                'created_at' => now(),
-                'updated_at' => now(),
+                'ghi_chu' => $ghiChu ?: $ghiChuMacDinh,
+                'created_at' => $now,
+                'updated_at' => $now,
             ]);
 
             return [
                 'thuong_hieu' => $thuongHieu,
-                'so_vo_rong' => $soVoThucTe,
+                'so_vo_rong' => $tonSau,
                 'da_kiem_ke' => true,
             ];
         }, 3);

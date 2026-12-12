@@ -2,14 +2,35 @@
 
 @section('content')
     @php
-        $nhomVoDuKien = json_decode(
-            $donHang->vo_doi_du_kien ?? '{}',
-            true
-        );
+        $nguonVo = $voDuKienChuan ?? json_decode($donHang->vo_doi_du_kien ?? '{}', true);
+        if (is_array($nguonVo) && array_is_list($nguonVo) && isset($nguonVo[0]['thuong_hieu'])) {
+            $tam = [];
+            foreach ($nguonVo as $dong) {
+                if (!is_array($dong)) {
+                    continue;
+                }
+                $tenHang = trim((string) ($dong['thuong_hieu'] ?? ''));
+                $soBinh = (int) ($dong['so_binh'] ?? 0);
+                $soDoi = (int) ($dong['so_vo_tra'] ?? $dong['so_vo_doi'] ?? 0);
+                $mucCoc = (float) ($dong['muc_coc_moi_vo'] ?? $dong['tien_coc'] ?? 0);
+                if ($tenHang !== '' && $soBinh > 0) {
+                    $maChuan = sha1(mb_strtolower($tenHang, 'UTF-8'));
+                    $tam[$maChuan] = [
+                        'thuong_hieu' => $tenHang,
+                        'so_binh' => $soBinh,
+                        'so_vo_doi' => $soDoi,
+                        'muc_coc' => [
+                            ['so_luong' => $soBinh, 'tien_coc' => $mucCoc],
+                        ],
+                    ];
+                }
+            }
+            $nguonVo = $tam;
+        }
 
-        $nhomVoDuKien = is_array($nhomVoDuKien)
+        $nhomVoDuKien = is_array($nguonVo)
             ? array_filter(
-                $nhomVoDuKien,
+                $nguonVo,
                 fn($nhom) => is_array($nhom)
                     && (int) ($nhom['so_binh'] ?? 0) > 0
             )
@@ -37,6 +58,8 @@
         $cocDuKien = (int) round(
             (float) ($donHang->tien_coc_vo_du_kien ?? 0)
         );
+        $daThuTruoc = (int) ($daThuTruoc ?? 0);
+        $soCanThuMacDinh = (int) ($soCanThu ?? max(0, $tongTienCu - $daThuTruoc));
     @endphp
 
     <div class="container-fluid py-4">
@@ -392,12 +415,24 @@
                                         thu từ khách hàng.
                                     </div>
 
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <span>Đã thu trước:</span>
+                                        <strong>{{ number_format($daThuTruoc, 0, ',', '.') }} đ</strong>
+                                    </div>
+
+                                    <div class="d-flex justify-content-between align-items-center mb-3">
+                                        <strong>Số cần thu:</strong>
+                                        <strong id="so-can-thu-cod" class="text-success fs-5">
+                                            {{ number_format($soCanThuMacDinh, 0, ',', '.') }} đ
+                                        </strong>
+                                    </div>
+
                                     <label for="so_tien_thuc_thu" class="form-label fw-semibold">
                                         Số tiền thực thu (VNĐ)
                                     </label>
 
                                     <input type="number" id="so_tien_thuc_thu" name="so_tien_thuc_thu" class="form-control" min="0"
-                                        step="1" value="{{ old('so_tien_thuc_thu') }}" required>
+                                        step="1" value="{{ old('so_tien_thuc_thu', $soCanThuMacDinh) }}" required>
 
                                     <div id="trang-thai-doi-soat" class="small mt-2"></div>
                                 </div>
@@ -521,6 +556,7 @@
             );
 
             const inputCod = document.getElementById('so_tien_thuc_thu');
+            const hienThiSoCanThu = document.getElementById('so-can-thu-cod');
             const inputTienMat = document.getElementById('so_tien_tien_mat');
             const xacNhanTienMat = document.getElementById('xac_nhan_tien_mat');
 
@@ -542,6 +578,7 @@
 
             const tongTienCu = Number(@json($tongTienCu));
             const cocDuKien = Number(@json($cocDuKien));
+            const daThuTruoc = Number(@json($daThuTruoc));
 
             const chanCoDinh = @json(
                 $thieuMucCoc ||
@@ -662,6 +699,7 @@
                     if (hienThiCoc) hienThiCoc.textContent = '—';
                     if (hienThiChenhLech) hienThiChenhLech.textContent = '—';
                     if (hienThiTong) hienThiTong.textContent = '—';
+                    if (hienThiSoCanThu) hienThiSoCanThu.textContent = '—';
 
                     capNhatTrangThai();
                     return;
@@ -698,6 +736,11 @@
 
                 if (hienThiTong) {
                     hienThiTong.textContent = dinhDangTien(tongTienMoi);
+                }
+
+                const soCanThuHienTai = Math.max(0, tongTienMoi - daThuTruoc);
+                if (hienThiSoCanThu) {
+                    hienThiSoCanThu.textContent = dinhDangTien(soCanThuHienTai);
                 }
 
                 if (hienThiLoi) hienThiLoi.textContent = '';

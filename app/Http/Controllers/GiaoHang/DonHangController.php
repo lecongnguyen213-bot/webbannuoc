@@ -7,9 +7,11 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use App\Services\VoBinh\XuLyVoBinhGiaoHangService;
+
 class DonHangController extends Controller
 {
     /**
@@ -67,9 +69,36 @@ class DonHangController extends Controller
             ->orderBy('id')
             ->get();
 
+        $giaoDichThanhCong = DB::table('thanhtoan')
+            ->where('don_hang_id', $id)
+            ->where('trang_thai', 'thanh_cong')
+            ->get();
+
+        $tongThu = (int) round((float) $giaoDichThanhCong
+            ->where('loai_giao_dich', 'thanh_toan')
+            ->sum('so_tien'));
+
+        $tongHoan = (int) round((float) $giaoDichThanhCong
+            ->where('loai_giao_dich', 'hoan_tien')
+            ->sum('so_tien'));
+
+        $daThuTruoc = max(0, $tongThu - $tongHoan);
+        $tongTienDon = (int) round((float) $donHang->tong_tien);
+        $soCanThu = max(0, $tongTienDon - $daThuTruoc);
+
+        $voDuKienChuan = $this->chuanHoaVoDuKien(
+            json_decode($donHang->vo_doi_du_kien ?? '[]', true)
+        );
+
         return view(
             'giaohang.donhang.show',
-            compact('donHang', 'chiTiet')
+            compact(
+                'donHang',
+                'chiTiet',
+                'daThuTruoc',
+                'soCanThu',
+                'voDuKienChuan'
+            )
         );
     }
 
@@ -153,37 +182,8 @@ class DonHangController extends Controller
     }
 
     /**
-     * Xác nhận giao hàng hoàn thành.
-     *
-     * COD:
-     * - Xác nhận giao thành công.
-     * - Đồng thời ghi nhận đã thu đủ tiền.
-     *
-     * Chuyển khoản:
-     * - Chỉ xác nhận giao thành công.
-     * - Không thay đổi trạng thái thanh toán.
-     *
-     * Đơn có vỏ bình:
-     * - Kiểm tra số vỏ thực nhận.
-     * - Tính lại tiền cọc.
-     * - Tạm chặn hoàn thành cho đến khi
-     *   tích hợp hạch toán vỏ và thanh toán.
-     */
-
-    /**
      * Hoàn thành giao hàng.
-     *
-     * COD:
-     * - Xác nhận vỏ thực nhận.
-     * - Tính lại tiền cọc.
-     * - Đối soát tiền thực thu.
-     * - Ghi giao dịch vỏ, tiền cọc, tồn kho.
-     * - Xác nhận thanh toán và giao hàng.
-     *
-     * Chuyển khoản có vỏ:
-     * - Tạm chặn để chờ đối soát riêng.
      */
-
     public function hoanThanh(
         Request $request,
         int $id,
@@ -222,6 +222,8 @@ class DonHangController extends Controller
                 return 'phuong_thuc_khong_hop_le';
             }
 
+            $laDonPos = str_starts_with((string) $donHang->ma_don_hang, 'POS-');
+
             // Chọn một trong hai chế độ đối soát.
             $cheDo = $request->input('che_do_doi_soat');
 
@@ -232,31 +234,14 @@ class DonHangController extends Controller
                 ]);
             }
 
-            $duKien = json_decode(
-                $donHang->vo_doi_du_kien ?? '[]',
-                true
+            $duKienChuan = $this->chuanHoaVoDuKien(
+                json_decode($donHang->vo_doi_du_kien ?? '[]', true)
             );
-
-            if (!is_array($duKien)) {
-                throw ValidationException::withMessages([
-                    'vo_thuc_nhan' => 'Dữ liệu vỏ dự kiến không hợp lệ.',
-                ]);
-            }
 
             $voThucNhan = [];
 
             if ($cheDo === 'dung_du_kien') {
-                foreach ($duKien as $ma => $nhom) {
-                    if (
-                        !is_array($nhom) ||
-                        !isset($nhom['so_vo_doi'])
-                    ) {
-                        throw ValidationException::withMessages([
-                            'vo_thuc_nhan' =>
-                                'Dữ liệu vỏ dự kiến không đầy đủ.',
-                        ]);
-                    }
-
+                foreach ($duKienChuan as $ma => $nhom) {
                     $voThucNhan[$ma] = $nhom['so_vo_doi'];
                 }
             } else {
@@ -273,6 +258,7 @@ class DonHangController extends Controller
             // Tính lại tiền cọc tại server.
             $ketQuaVo = $this->tinhLaiVoGiaoHang(
                 $donHang,
+                $duKienChuan,
                 $voThucNhan
             );
 
@@ -301,13 +287,31 @@ class DonHangController extends Controller
 
             $now = now();
             $nhanVienId = (int) Auth::id();
-            // Ma tham chieu rieng cho lan giao hang.
             $ma_tham_chieu_giao_hang = 'GH_' . $giaoHang->id;
+
             // Khóa toàn bộ giao dịch thanh toán của đơn.
             $cacGiaoDich = DB::table('thanhtoan')
                 ->where('don_hang_id', $id)
                 ->lockForUpdate()
                 ->get();
+
+            $soDuHienTai = 0;
+            foreach ($cacGiaoDich as $gd) {
+                if ($gd->trang_thai !== 'thanh_cong') {
+                    continue;
+                }
+                $soTienGd = (int) round((float) $gd->so_tien);
+                if ($gd->loai_giao_dich === 'thanh_toan') {
+                    $soDuHienTai += $soTienGd;
+                } elseif ($gd->loai_giao_dich === 'hoan_tien') {
+                    $soDuHienTai -= $soTienGd;
+                }
+            }
+            $daThuTruoc = max(0, $soDuHienTai);
+
+            $giaoDichCod = null;
+            $soTienThucThu = 0;
+            $soTienThuThem = 0;
 
             if ($phuongThuc === 'cod') {
                 $cod = $cacGiaoDich->filter(
@@ -316,24 +320,39 @@ class DonHangController extends Controller
                         $gd->phuong_thuc === 'cod'
                 );
 
-                if ($cod->count() !== 1 || $cacGiaoDich->count() !== 1) {
-                    return 'thieu_giao_dich';
+                $daThuTaiQuayPos = $laDonPos
+                    && $cacGiaoDich->count() > 0
+                    && $cacGiaoDich->every(
+                        fn($gd) => $gd->trang_thai === 'thanh_cong' && $gd->phuong_thuc === 'cod'
+                    );
+
+                if (!$daThuTaiQuayPos) {
+                    if ($cod->count() !== 1 || $cacGiaoDich->count() !== 1) {
+                        return 'thieu_giao_dich';
+                    }
+
+                    $giaoDichCod = $cod->first();
+
+                    if (
+                        $donHang->trang_thai_thanh_toan !== 'chua_thanh_toan' ||
+                        $giaoDichCod->trang_thai !== 'cho_xu_ly'
+                    ) {
+                        return 'thanh_toan_khong_hop_le';
+                    }
+
+                    // Nhân viên nhập tiền thực thu từ 0 đến tổng phải thu.
+                    $soTienThucThu = $this->doiSoatTienCod(
+                        $request,
+                        $tongTienMoi
+                    );
+                } else {
+                    $soCanThuLucGiao = max(0, $tongTienMoi - $daThuTruoc);
+                    $soTienThuThem = $this->doiSoatTienCod(
+                        $request,
+                        $soCanThuLucGiao
+                    );
+                    $soTienThucThu = $daThuTruoc + $soTienThuThem;
                 }
-
-                $giaoDichCod = $cod->first();
-
-                if (
-                    $donHang->trang_thai_thanh_toan !== 'chua_thanh_toan' ||
-                    $giaoDichCod->trang_thai !== 'cho_xu_ly'
-                ) {
-                    return 'thanh_toan_khong_hop_le';
-                }
-
-                // Nhân viên nhập tiền thực thu từ 0 đến tổng phải thu.
-                $soTienThucThu = $this->doiSoatTienCod(
-                    $request,
-                    $ketQuaVo
-                );
             } else {
                 // Chuyển khoản: xác minh số tiền đã thanh toán.
                 $tongChuyenKhoan = 0;
@@ -406,23 +425,41 @@ class DonHangController extends Controller
             }
 
             if ($phuongThuc === 'cod') {
-                DB::table('thanhtoan')
-                    ->where('id', $giaoDichCod->id)
-                    ->update([
-                        'so_tien' => $soTienThucThu,
+                if ($giaoDichCod !== null) {
+                    DB::table('thanhtoan')
+                        ->where('id', $giaoDichCod->id)
+                        ->update([
+                            'so_tien' => $soTienThucThu,
+                            'trang_thai' => 'thanh_cong',
+                            'nguoi_xac_nhan_id' => $nhanVienId,
+                            'ngay_thanh_toan' => $now,
+                            'ghi_chu' =>
+                                'COD đã thu và đối soát khi giao hàng. ' .
+                                'Tiền cọc thực tế: ' .
+                                $ketQuaVo['tien_coc_thuc_te'],
+                            'ma_tham_chieu' => $ma_tham_chieu_giao_hang,
+                            'updated_at' => $now,
+                        ]);
+                } elseif ($soTienThuThem > 0) {
+                    DB::table('thanhtoan')->insert([
+                        'ma_giao_dich' => 'COD' . strtoupper(Str::random(23)),
+                        'don_hang_id' => $id,
+                        'loai_giao_dich' => 'thanh_toan',
+                        'phuong_thuc' => 'cod',
+                        'so_tien' => $soTienThuThem,
                         'trang_thai' => 'thanh_cong',
+                        'ma_tham_chieu' => $ma_tham_chieu_giao_hang,
                         'nguoi_xac_nhan_id' => $nhanVienId,
                         'ngay_thanh_toan' => $now,
                         'ghi_chu' =>
-                            'COD đã thu và đối soát khi giao hàng. ' .
+                            'Thu thêm tiền COD khi giao hàng. ' .
                             'Tiền cọc thực tế: ' .
                             $ketQuaVo['tien_coc_thuc_te'],
-                        'ma_tham_chieu' => $ma_tham_chieu_giao_hang,
+                        'created_at' => $now,
                         'updated_at' => $now,
                     ]);
+                }
             } elseif ($chenhLech !== 0) {
-                // Không chỉnh sửa giao dịch SePay ban đầu.
-                // Mỗi khoản tiền mặt có mã giao dịch riêng.
                 $loaiGiaoDich = $chenhLech > 0
                     ? 'thanh_toan'
                     : 'hoan_tien';
@@ -430,7 +467,7 @@ class DonHangController extends Controller
                 DB::table('thanhtoan')->insert([
                     'ma_giao_dich' =>
                         'TM' . strtoupper(
-                            \Illuminate\Support\Str::random(24)
+                            Str::random(24)
                         ),
                     'don_hang_id' => $id,
                     'loai_giao_dich' => $loaiGiaoDich,
@@ -448,9 +485,6 @@ class DonHangController extends Controller
                 ]);
             }
 
-            // Kiểm tra đối soát cuối cùng ngay trong transaction.
-            // Tổng thu thành công trừ tổng hoàn thành công phải bằng
-            // số tiền cuối cùng của đơn hàng, bất kể COD hay SePay.
             $giaoDichDaXacNhan = DB::table('thanhtoan')
                 ->where('don_hang_id', $id)
                 ->where('trang_thai', 'thanh_cong')
@@ -497,12 +531,7 @@ class DonHangController extends Controller
             DB::table('donhang')
                 ->where('id', $id)
                 ->update([
-                    // Tổng thanh toán cuối cùng sau đối soát.
                     'tong_tien' => $tongTienMoi,
-
-                    // Không cập nhật tien_coc_vo_du_kien.
-                    // Giữ nguyên tiền cọc tại thời điểm đặt hàng.
-
                     'trang_thai_thanh_toan' => $soDuThanhToan === $tongTienMoi
                         ? 'da_thanh_toan' : 'chua_thanh_toan',
                     'trang_thai' => 'da_giao',
@@ -510,31 +539,36 @@ class DonHangController extends Controller
                     'updated_at' => $now,
                 ]);
 
-            // Cong no COD duoc ghi nhan ngay khi giao thanh cong.
+            // Công nợ COD được ghi nhận ngay khi giao thành công nếu chưa có công nợ.
             if ($phuongThuc === 'cod' && $soDuThanhToan < $tongTienMoi) {
-                $soTienConNo = $tongTienMoi - $soDuThanhToan;
-                $tuDuyet = $soTienConNo < 500000;
-                $congNoId = DB::table('congno')->insertGetId([
-                    'don_hang_id' => $id,
-                    'khach_hang_id' => $donHang->khach_hang_id,
-                    'tong_phai_thu' => $tongTienMoi,
-                    'han_thanh_toan' => now()->addDay(),
-                    'trang_thai' => $tuDuyet ? 'dang_no' : 'cho_duyet',
-                    'nguoi_duyet_id' => $tuDuyet ? $nhanVienId : null,
-                    'ngay_duyet' => $tuDuyet ? $now : null,
-                    'ghi_chu' => 'Cong no COD phat sinh khi giao hang.',
-                    'created_at' => $now,
-                    'updated_at' => $now,
-                ]);
-                if ($tuDuyet) {
-                    DB::afterCommit(function () use ($congNoId) {
-                        app(\App\Services\ThongBaoCongNoService::class)
-                            ->guiKhiPhatSinh((int) $congNoId);
-                    });
+                $daCoCongNo = DB::table('congno')
+                    ->where('don_hang_id', $id)
+                    ->exists();
+
+                if (!$daCoCongNo) {
+                    $soTienConNo = $tongTienMoi - $soDuThanhToan;
+                    $tuDuyet = $soTienConNo < 500000;
+                    $congNoId = DB::table('congno')->insertGetId([
+                        'don_hang_id' => $id,
+                        'khach_hang_id' => $donHang->khach_hang_id,
+                        'tong_phai_thu' => $tongTienMoi,
+                        'han_thanh_toan' => now()->addDay(),
+                        'trang_thai' => $tuDuyet ? 'dang_no' : 'cho_duyet',
+                        'nguoi_duyet_id' => $tuDuyet ? $nhanVienId : null,
+                        'ngay_duyet' => $tuDuyet ? $now : null,
+                        'ghi_chu' => 'Cong no COD phat sinh khi giao hang.',
+                        'created_at' => $now,
+                        'updated_at' => $now,
+                    ]);
+                    if ($tuDuyet) {
+                        DB::afterCommit(function () use ($congNoId) {
+                            app(\App\Services\ThongBaoCongNoService::class)
+                                ->guiKhiPhatSinh((int) $congNoId);
+                        });
+                    }
                 }
             }
 
-            // Giữ lại ghi chú giao hàng trước đó.
             $ghiChuCu = trim((string) ($giaoHang->ghi_chu ?? ''));
 
             $tenCheDo = $cheDo === 'dung_du_kien'
@@ -630,25 +664,11 @@ class DonHangController extends Controller
             );
     }
 
-
     /**
-     * Kiểm tra số vỏ thực nhận và tính lại tiền cọc.
-     *
-     * Đổi vỏ theo thương hiệu, không phân biệt
-     * dung tích 19L hoặc 20L.
-     *
-     * Chưa ghi dữ liệu vào database.
+     * Chuẩn hóa cấu trúc vo_doi_du_kien về dạng key sha1(thuong_hieu).
      */
-
-    private function tinhLaiVoGiaoHang(
-        object $donHang,
-        array $voThucNhan
-    ): array {
-        $nhom = json_decode(
-            $donHang->vo_doi_du_kien ?? '[]',
-            true
-        );
-
+    private function chuanHoaVoDuKien(mixed $nhom): array
+    {
         if (!is_array($nhom)) {
             throw ValidationException::withMessages([
                 'vo_thuc_nhan' =>
@@ -656,6 +676,58 @@ class DonHangController extends Controller
             ]);
         }
 
+        if ($nhom === []) {
+            return [];
+        }
+
+        if (array_is_list($nhom) && isset($nhom[0]['thuong_hieu'])) {
+            $chuan = [];
+            foreach ($nhom as $dong) {
+                if (!is_array($dong)) {
+                    throw ValidationException::withMessages([
+                        'vo_thuc_nhan' => 'Dữ liệu vỏ POS không hợp lệ.',
+                    ]);
+                }
+
+                $tenHang = trim((string) ($dong['thuong_hieu'] ?? ''));
+                $soBinh = (int) ($dong['so_binh'] ?? 0);
+                $soDoi = (int) ($dong['so_vo_tra'] ?? 0);
+                $mucCoc = (float) ($dong['muc_coc_moi_vo'] ?? 0);
+
+                if ($tenHang === '' || $soBinh <= 0) {
+                    throw ValidationException::withMessages([
+                        'vo_thuc_nhan' => 'Thiếu thương hiệu hoặc số bình vỏ POS.',
+                    ]);
+                }
+
+                $maChuan = sha1(mb_strtolower($tenHang, 'UTF-8'));
+                $chuan[$maChuan] = [
+                    'thuong_hieu' => $tenHang,
+                    'so_binh' => $soBinh,
+                    'so_vo_doi' => $soDoi,
+                    'muc_coc' => [
+                        [
+                            'so_luong' => $soBinh,
+                            'tien_coc' => $mucCoc,
+                        ],
+                    ],
+                ];
+            }
+
+            return $chuan;
+        }
+
+        return $nhom;
+    }
+
+    /**
+     * Kiểm tra số vỏ thực nhận và tính lại tiền cọc.
+     */
+    private function tinhLaiVoGiaoHang(
+        object $donHang,
+        array $nhom,
+        array $voThucNhan
+    ): array {
         $ketQua = [];
         $tongCoc = 0;
 
@@ -663,11 +735,11 @@ class DonHangController extends Controller
             if (
                 !is_array($thongTin) ||
                 !isset(
-                $thongTin['thuong_hieu'],
-                $thongTin['so_binh'],
-                $thongTin['so_vo_doi'],
-                $thongTin['muc_coc']
-            ) ||
+                    $thongTin['thuong_hieu'],
+                    $thongTin['so_binh'],
+                    $thongTin['so_vo_doi'],
+                    $thongTin['muc_coc']
+                ) ||
                 !is_array($thongTin['muc_coc'])
             ) {
                 throw ValidationException::withMessages([
@@ -752,9 +824,9 @@ class DonHangController extends Controller
                 if (
                     !is_array($dong) ||
                     !isset(
-                    $dong['so_luong'],
-                    $dong['tien_coc']
-                )
+                        $dong['so_luong'],
+                        $dong['tien_coc']
+                    )
                 ) {
                     throw ValidationException::withMessages([
                         'vo_thuc_nhan' =>
@@ -798,7 +870,6 @@ class DonHangController extends Controller
                 ]);
             }
 
-            // Ưu tiên đổi cho sản phẩm có mức cọc cao.
             usort(
                 $cacMuc,
                 fn($a, $b) =>
@@ -866,23 +937,13 @@ class DonHangController extends Controller
     }
 
     /**
-     * Kiểm tra tiền COD thực thu.
-     *
-     * Chỉ đối soát dữ liệu, chưa cập nhật
-     * thanh toán hoặc trạng thái đơn hàng.
+     * Kiểm tra tiền COD nhập vào không vượt quá giới hạn tối đa cho phép.
      */
     private function doiSoatTienCod(
         Request $request,
-        array $ketQuaVo
+        int $soTienToiDa
     ): int {
-        $tongTienMoi = $ketQuaVo['tong_tien_moi'] ?? null;
-
-        if (
-            !is_numeric($tongTienMoi) ||
-            !is_finite((float) $tongTienMoi) ||
-            (float) $tongTienMoi < 0 ||
-            round((float) $tongTienMoi) != (float) $tongTienMoi
-        ) {
+        if ($soTienToiDa < 0) {
             throw ValidationException::withMessages([
                 'so_tien_thuc_thu' =>
                     'Tổng tiền sau khi tính lại cọc không hợp lệ.',
@@ -918,15 +979,13 @@ class DonHangController extends Controller
             ]);
         }
 
-        $soTienPhaiThu = (int) round($tongTienMoi);
-
-        if ($soTienThucThu > $soTienPhaiThu) {
+        if ($soTienThucThu > $soTienToiDa) {
             throw ValidationException::withMessages([
                 'so_tien_thuc_thu' =>
                     'Tiền thực thu vượt số tiền phải thu. '
-                    . 'Số tiền phải thu sau khi tính lại cọc là '
+                    . 'Số tiền tối đa được thu là '
                     . number_format(
-                        $soTienPhaiThu,
+                        $soTienToiDa,
                         0,
                         ',',
                         '.'
@@ -937,5 +996,4 @@ class DonHangController extends Controller
 
         return $soTienThucThu;
     }
-
 }

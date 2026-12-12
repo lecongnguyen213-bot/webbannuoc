@@ -29,7 +29,7 @@ class PosDonHangService
             $maYeuCau = $duLieu['ma_yeu_cau'] ?? null;
             if (
                 !is_string($maYeuCau) ||
-                !preg_match('/\\A[a-f0-9]{32}\\z/D', $maYeuCau)
+                !preg_match('/\A[a-f0-9]{32}\z/D', $maYeuCau)
             ) {
                 $this->baoLoi('ma_yeu_cau', 'Mã yêu cầu POS không hợp lệ.');
             }
@@ -228,20 +228,25 @@ class PosDonHangService
                 }
             }
 
-            /*
-             * Chưa triển khai phân quyền giảm giá.
-             * Không tin giá và giảm giá từ trình duyệt.
-             */
             $giamGia = $this->soTien(
                 $duLieu['so_tien_giam'] ?? 0,
                 'so_tien_giam'
             );
 
             if ($giamGia > 0) {
-                $this->baoLoi(
-                    'so_tien_giam',
-                    'Giảm giá chưa được cấp quyền xử lý.'
-                );
+                if ($khachHang->vaitro?->ma_vai_tro !== 'khach_si') {
+                    $this->baoLoi(
+                        'so_tien_giam',
+                        'Chỉ áp dụng giảm giá cho đơn khách sỉ.'
+                    );
+                }
+
+                if ($giamGia > $tongTienHang) {
+                    $this->baoLoi(
+                        'so_tien_giam',
+                        'Số tiền giảm không được vượt quá tổng tiền hàng.'
+                    );
+                }
             }
 
             $tongTienCoc = $this->tinhTienCoc(
@@ -249,7 +254,8 @@ class PosDonHangService
                 $duLieu['vo_khach_tra'] ?? []
             );
 
-            $tongPhaiThu = $tongTienHang + $tongTienCoc;
+            $tienHangSauGiam = max(0, $tongTienHang - $giamGia);
+            $tongPhaiThu = $tienHangSauGiam + $tongTienCoc;
 
             $daThanhToan = $this->soTien(
                 $duLieu['tien_khach_thanh_toan'] ?? 0,
@@ -268,8 +274,8 @@ class PosDonHangService
             ] ?? '';
 
             /*
-             * Chỉ xác nhận tiền mặt.
-             * Chuyển khoản cần tích hợp xác minh thực nhận.
+- Chỉ xác nhận tiền mặt.
+- Chuyển khoản cần tích hợp xác minh thực nhận.
              */
             if ($phuongThuc !== 'cod') {
                 $this->baoLoi(
@@ -280,6 +286,9 @@ class PosDonHangService
 
             $soTienConNo = $tongPhaiThu - $daThanhToan;
             $canDuyetCongNo = $soTienConNo > 0;
+            $coDieuChinhGiaLonHon500k = $giamGia > 0
+                && ($tongTienHang > 500000 || $tongPhaiThu > 500000);
+            $canChoXacNhan = $canDuyetCongNo || $coDieuChinhGiaLonHon500k;
             $hanCongNo = null;
 
             if ($canDuyetCongNo) {
@@ -319,8 +328,8 @@ class PosDonHangService
             }
 
             /*
-             * Chưa hỗ trợ khách vãng lai không có tài khoản.
-             * Khách được chọn phải có bản ghi users hợp lệ.
+- Chưa hỗ trợ khách vãng lai không có tài khoản.
+- Khách được chọn phải có bản ghi users hợp lệ.
              */
             // Mã đơn gắn với một lần bấm Hoàn thành;
             // UNIQUE(ma_don_hang) là lớp bảo vệ thứ hai.
@@ -336,7 +345,7 @@ class PosDonHangService
                 'dia_chi_giao' => 'Mua trực tiếp tại quầy',
                 'ngay_dat' => now(),
 
-                'trang_thai' => $canDuyetCongNo
+                'trang_thai' => $canChoXacNhan
                     ? 'cho_xac_nhan'
                     : 'da_giao',
 
@@ -348,20 +357,20 @@ class PosDonHangService
 
                 'tong_tien_hang' => $tongTienHang,
                 'phi_giao_hang' => 0,
-                'so_tien_giam' => 0,
+                'so_tien_giam' => $giamGia,
                 'tien_coc_vo_du_kien' => $tongTienCoc,
                 'vo_doi_du_kien' => array_values($nhomVo),
                 'tong_tien' => $tongPhaiThu,
                 'ghi_chu' => $duLieu['ghi_chu'] ?? null,
 
                 'nhan_vien_xac_nhan_id' =>
-                    $canDuyetCongNo ? null : $nhanVienId,
+                    $canChoXacNhan ? null : $nhanVienId,
 
                 'ngay_xac_nhan' =>
-                    $canDuyetCongNo ? null : now(),
+                    $canChoXacNhan ? null : now(),
 
                 'ngay_giao_thanh_cong' =>
-                    $canDuyetCongNo ? null : now(),
+                    $canChoXacNhan ? null : now(),
             ]);
 
             foreach ($chiTiet as $dong) {
@@ -408,7 +417,7 @@ class PosDonHangService
                 );
             }
 
-            if (!$canDuyetCongNo) {
+            if (!$canChoXacNhan) {
                 $this->xuatKho(
                     $donHang,
                     $nhanVienId,
@@ -495,7 +504,7 @@ class PosDonHangService
                 if (
                     !$ton ||
                     (int) $ton->so_luong_ton
-                    - (int) $ton->so_luong_giu
+                        - (int) $ton->so_luong_giu
                     < (int) $dong->so_luong
                 ) {
                     $this->baoLoi(
@@ -796,7 +805,7 @@ class PosDonHangService
                 )
                 : (
                     (int) $ton->so_luong_ton
-                    - (int) $ton->so_luong_giu
+                        - (int) $ton->so_luong_giu
                     >= $soLuong
                 );
 
@@ -954,8 +963,8 @@ class PosDonHangService
             ->get();
 
         /*
-         * Không tự gộp dữ liệu lịch sử nằm ở
-         * nhiều sản phẩm khác nhau cùng thương hiệu.
+- Không tự gộp dữ liệu lịch sử nằm ở
+- nhiều sản phẩm khác nhau cùng thương hiệu.
          */
         foreach ($cacSoDu as $dong) {
             if (

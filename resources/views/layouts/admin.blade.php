@@ -552,9 +552,10 @@
                     <i class="bi bi-arrow-repeat"></i>
                     <span>Quản lý vỏ bình</span>
                 </a>
-                <div class="sidebar-link disabled-link" title="Chức năng đang phát triển">
-                    <i class="bi bi-file-earmark-text"></i><span>Quản lý hóa đơn</span>
-                </div>
+                <a href="{{ route('quan-ly.phieu-nhap.index') }}"
+                    class="sidebar-link {{ request()->routeIs('quan-ly.phieu-nhap.*') ? 'active' : '' }}">
+                    <i class="bi bi-file-earmark-text"></i><span>Quản lý nhập kho</span>
+                </a>
             @endif
 
             <div class="sidebar-heading">Liên kết</div>

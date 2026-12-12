@@ -178,7 +178,7 @@ class DonHangController extends Controller
             if ($xuatKho->thoi_gian) {
                 $lichSuXuLy->push([
                     'hanh_dong' => 'Chuẩn bị đơn và xuất kho',
-                    'nguoi_thuc_hien' =>'hệ thống tự động',
+                    'nguoi_thuc_hien' => 'hệ thống tự động',
                     'thoi_gian' => $xuatKho->thoi_gian,
                 ]);
             }
@@ -277,15 +277,15 @@ class DonHangController extends Controller
     /**
      * Xác nhận đơn hàng.
      *
-     * COD:
-     * - Chỉ xác nhận đơn.
-     * - Không ghi nhận thanh toán tại đây.
-     * - Thu tiền khi nhân viên hoàn thành giao hàng.
+     * - COD:
+     *   - Chỉ xác nhận đơn.
+     *   - Không ghi nhận thanh toán tại đây.
+     *   - Thu tiền khi nhân viên hoàn thành giao hàng.
      *
-     * Chuyển khoản:
-     * - Chỉ xác nhận đơn khi thanh toán đã thành công.
-     * - Không cập nhật bảng thanhtoan.
-     * - Không tự thay đổi trạng thái thanh toán.
+     * - Chuyển khoản:
+     *   - Chỉ xác nhận đơn khi thanh toán đã thành công.
+     *   - Không cập nhật bảng thanhtoan.
+     *   - Không tự thay đổi trạng thái thanh toán.
      */
     public function xacNhan(Request $request, int $id): RedirectResponse
     {
@@ -321,6 +321,8 @@ class DonHangController extends Controller
                 return 'phuong_thuc_khong_hop_le';
             }
 
+            $laDonPos = str_starts_with((string) $donHang->ma_don_hang, 'POS-');
+
             if ($laChuyenKhoan) {
 
                 // Chỉ cho phép xác nhận đơn đã thanh toán.
@@ -352,6 +354,19 @@ class DonHangController extends Controller
 
                 // Không ghi nhận tiền lần thứ hai.
                 // Không thay đổi trạng thái thanh toán.
+            } elseif (!$laDonPos) {
+                // Với đơn COD thường, kiểm tra có giao dịch COD chờ xử lý nếu đã tạo.
+                $cacCodChoXuLy = DB::table('thanhtoan')
+                    ->where('don_hang_id', $id)
+                    ->where('loai_giao_dich', 'thanh_toan')
+                    ->where('phuong_thuc', 'cod')
+                    ->where('trang_thai', 'cho_xu_ly')
+                    ->lockForUpdate()
+                    ->get();
+
+                if ($cacCodChoXuLy->count() > 1) {
+                    return 'giao_dich_khong_hop_le';
+                }
             }
 
             $now = now();
@@ -425,7 +440,7 @@ class DonHangController extends Controller
 
     /**
      * Chuẩn bị đơn hàng và xuất kho.
-     * Giữ nguyên logic xuất kho hiện tại.
+     * Hỗ trợ cả đơn POS chưa giữ hàng trước đó và đơn thường đã giữ hàng.
      */
     public static function tuDongChuanBi(int $id): array|string
     {
@@ -459,6 +474,8 @@ class DonHangController extends Controller
                 return 'chua_thanh_toan';
             }
 
+            $laDonPos = str_starts_with((string) $donHang->ma_don_hang, 'POS-');
+
             // Lấy tổng số lượng cần xuất theo sản phẩm.
             $sanPhamCanXuat = DB::table('chitietdonhang')
                 ->where('don_hang_id', $id)
@@ -491,19 +508,25 @@ class DonHangController extends Controller
                 $soLuong = (int) $item->tong_so_luong;
                 $dongKho = $tonKho->get($item->san_pham_id);
 
-                if (
-                    !$dongKho ||
-                    $soLuong <= 0 ||
-                    (int) $dongKho->so_luong_ton < $soLuong ||
-                    (int) $dongKho->so_luong_giu < $soLuong
-                ) {
+                if (!$dongKho || $soLuong <= 0) {
+                    return 'khong_du_kho';
+                }
+
+                $tonHienTai = (int) $dongKho->so_luong_ton;
+                $giuHienTai = (int) $dongKho->so_luong_giu;
+
+                // Đơn POS chờ xác nhận chưa giữ hàng trước đó (trừ khi đã có so_luong_giu đủ).
+                $daGiuDu = $giuHienTai >= $soLuong;
+                $khaDungDu = ($tonHienTai - $giuHienTai) >= $soLuong;
+
+                if ($tonHienTai < $soLuong || (!$daGiuDu && (!$laDonPos || !$khaDungDu))) {
                     return 'khong_du_kho';
                 }
             }
 
             $now = now();
 
-            // Xuất kho và giải phóng số lượng giữ.
+            // Xuất kho và giải phóng số lượng giữ (nếu đã giữ).
             foreach ($sanPhamCanXuat as $item) {
 
                 $sanPhamId = (int) $item->san_pham_id;
@@ -513,13 +536,14 @@ class DonHangController extends Controller
 
                 $tonTruoc = (int) $dongKho->so_luong_ton;
                 $tonSau = $tonTruoc - $soLuong;
+                $giuTruoc = (int) $dongKho->so_luong_giu;
+                $giuSau = $giuTruoc >= $soLuong ? ($giuTruoc - $soLuong) : $giuTruoc;
 
                 DB::table('tonkho')
                     ->where('san_pham_id', $sanPhamId)
                     ->update([
                         'so_luong_ton' => $tonSau,
-                        'so_luong_giu' =>
-                            (int) $dongKho->so_luong_giu - $soLuong,
+                        'so_luong_giu' => $giuSau,
                         'updated_at' => $now,
                     ]);
 

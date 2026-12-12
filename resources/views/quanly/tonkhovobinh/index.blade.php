@@ -176,11 +176,6 @@
             background: #fff3ce;
         }
 
-        .vobinh-status.danger {
-            color: #bc3434;
-            background: #ffe8e8;
-        }
-
         .vobinh-empty {
             padding: 40px 15px !important;
             text-align: center;
@@ -211,34 +206,27 @@
 
 @section('content')
     @php
+        $laQuanTri = auth()->user()?->coVaiTro('admin') ?? false;
         $tongThuongHieu = $danhSach->count();
-
         $daKiemKe = $danhSach->where('da_kiem_ke', true)->count();
-
         $chuaKiemKe = $tongThuongHieu - $daKiemKe;
-
-        $tongVoRong = $danhSach
-            ->where('da_kiem_ke', true)
-            ->sum('so_vo_rong');
+        $tongVoRong = $danhSach->sum('so_vo_rong');
     @endphp
 
     <div class="vobinh-page">
 
         {{-- TIÊU ĐỀ --}}
-        <div class="vobinh-heading d-flex justify-content-between
-                    align-items-center flex-wrap gap-3">
-
+        <div class="vobinh-heading d-flex justify-content-between align-items-center flex-wrap gap-3">
             <div>
                 <h1>Quản lý tồn kho vỏ bình</h1>
                 <p>
-                    Theo dõi tồn vỏ rỗng, kiểm kê và lịch sử
-                    biến động theo thương hiệu.
+                    Theo dõi tồn vỏ rỗng, kiểm kê bất kỳ lúc nào và lịch sử biến động theo thương hiệu.
                 </p>
             </div>
 
             <div class="d-flex gap-2">
-                <button type="button" class="btn btn-outline-secondary" onclick="document.getElementById('lichSuVoBinh')
-                            .scrollIntoView({behavior:'smooth'})">
+                <button type="button" class="btn btn-outline-secondary"
+                    onclick="document.getElementById('lichSuVoBinh').scrollIntoView({behavior:'smooth'})">
                     <i class="bi bi-clock-history me-1"></i>
                     Lịch sử
                 </button>
@@ -268,21 +256,14 @@
 
         {{-- 4 THẺ THỐNG KÊ --}}
         <div class="row g-3 mb-4">
-
             <div class="col-12 col-sm-6 col-xl-3">
                 <div class="vobinh-card vobinh-stat">
                     <div class="d-flex justify-content-between align-items-start">
                         <div>
-                            <div class="vobinh-stat-label">
-                                Tổng thương hiệu
-                            </div>
-                            <div class="vobinh-stat-value text-primary">
-                                {{ number_format($tongThuongHieu) }}
-                            </div>
+                            <div class="vobinh-stat-label">Tổng thương hiệu</div>
+                            <div class="vobinh-stat-value text-primary">{{ number_format($tongThuongHieu) }}</div>
                         </div>
-                        <div class="vobinh-icon">
-                            <i class="bi bi-tags"></i>
-                        </div>
+                        <div class="vobinh-icon"><i class="bi bi-tags"></i></div>
                     </div>
                 </div>
             </div>
@@ -291,16 +272,10 @@
                 <div class="vobinh-card vobinh-stat">
                     <div class="d-flex justify-content-between align-items-start">
                         <div>
-                            <div class="vobinh-stat-label">
-                                Tổng số vỏ rỗng
-                            </div>
-                            <div class="vobinh-stat-value">
-                                {{ number_format($tongVoRong) }}
-                            </div>
+                            <div class="vobinh-stat-label">Tổng số vỏ rỗng</div>
+                            <div class="vobinh-stat-value">{{ number_format($tongVoRong) }}</div>
                         </div>
-                        <div class="vobinh-icon">
-                            <i class="bi bi-boxes"></i>
-                        </div>
+                        <div class="vobinh-icon"><i class="bi bi-boxes"></i></div>
                     </div>
                 </div>
             </div>
@@ -309,16 +284,10 @@
                 <div class="vobinh-card vobinh-stat">
                     <div class="d-flex justify-content-between align-items-start">
                         <div>
-                            <div class="vobinh-stat-label">
-                                Đã kiểm kê
-                            </div>
-                            <div class="vobinh-stat-value text-success">
-                                {{ number_format($daKiemKe) }}
-                            </div>
+                            <div class="vobinh-stat-label">Đã kiểm kê</div>
+                            <div class="vobinh-stat-value text-success">{{ number_format($daKiemKe) }}</div>
                         </div>
-                        <div class="vobinh-icon">
-                            <i class="bi bi-clipboard-check"></i>
-                        </div>
+                        <div class="vobinh-icon"><i class="bi bi-clipboard-check"></i></div>
                     </div>
                 </div>
             </div>
@@ -327,40 +296,25 @@
                 <div class="vobinh-card vobinh-stat">
                     <div class="d-flex justify-content-between align-items-start">
                         <div>
-                            <div class="vobinh-stat-label">
-                                Chưa kiểm kê
-                            </div>
-                            <div class="vobinh-stat-value text-warning">
-                                {{ number_format($chuaKiemKe) }}
-                            </div>
+                            <div class="vobinh-stat-label">Chưa kiểm kê</div>
+                            <div class="vobinh-stat-value text-warning">{{ number_format($chuaKiemKe) }}</div>
                         </div>
-                        <div class="vobinh-icon">
-                            <i class="bi bi-exclamation-circle"></i>
-                        </div>
+                        <div class="vobinh-icon"><i class="bi bi-exclamation-circle"></i></div>
                     </div>
                 </div>
             </div>
-
         </div>
 
         {{-- BỘ LỌC --}}
         <div class="vobinh-card vobinh-filter mb-3">
-
             <div class="row g-3 align-items-end">
-
                 <div class="col-12 col-lg-6">
-                    <label for="timThuongHieu">
-                        Tìm kiếm thương hiệu
-                    </label>
-
+                    <label for="timThuongHieu">Tìm kiếm thương hiệu</label>
                     <input type="text" id="timThuongHieu" class="form-control" placeholder="Nhập tên thương hiệu...">
                 </div>
 
                 <div class="col-12 col-lg-4">
-                    <label for="locTrangThai">
-                        Trạng thái kiểm kê
-                    </label>
-
+                    <label for="locTrangThai">Trạng thái kiểm kê</label>
                     <select id="locTrangThai" class="form-select">
                         <option value="">Tất cả trạng thái</option>
                         <option value="da">Đã kiểm kê</option>
@@ -374,13 +328,11 @@
                         Xóa lọc
                     </button>
                 </div>
-
             </div>
         </div>
 
         {{-- DANH SÁCH TỒN VỎ --}}
         <div class="vobinh-card mb-4">
-
             <div class="vobinh-section-header">
                 <h2 class="vobinh-section-title">
                     <i class="bi bi-box-seam me-2 text-primary"></i>
@@ -394,7 +346,6 @@
 
             <div class="vobinh-table-wrap">
                 <table class="vobinh-table">
-
                     <thead>
                         <tr>
                             <th style="width:65px">STT</th>
@@ -407,7 +358,8 @@
 
                     <tbody id="bangTonVo">
                         @forelse($danhSach as $dong)
-                            <tr class="dong-ton-vo" data-thuong-hieu="{{ mb_strtolower($dong->thuong_hieu) }}"
+                            <tr class="dong-ton-vo"
+                                data-thuong-hieu="{{ mb_strtolower($dong->thuong_hieu) }}"
                                 data-trang-thai="{{ $dong->da_kiem_ke ? 'da' : 'chua' }}">
 
                                 <td>{{ $loop->iteration }}</td>
@@ -419,27 +371,15 @@
                                         </div>
 
                                         <div>
-                                            <div class="vobinh-brand-name">
-                                                {{ $dong->thuong_hieu }}
-                                            </div>
-                                            <div class="text-secondary">
-                                                Vỏ bình theo thương hiệu
-                                            </div>
+                                            <div class="vobinh-brand-name">{{ $dong->thuong_hieu }}</div>
+                                            <div class="text-secondary">Vỏ bình theo thương hiệu</div>
                                         </div>
                                     </div>
                                 </td>
 
                                 <td>
-                                    @if($dong->da_kiem_ke)
-                                        <span class="vobinh-quantity">
-                                            {{ number_format($dong->so_vo_rong) }}
-                                        </span>
-                                        <span class="text-secondary">vỏ</span>
-                                    @else
-                                        <span class="text-secondary">
-                                            Chưa xác định
-                                        </span>
-                                    @endif
+                                    <span class="vobinh-quantity">{{ number_format((int) $dong->so_vo_rong) }}</span>
+                                    <span class="text-secondary">vỏ</span>
                                 </td>
 
                                 <td>
@@ -457,21 +397,18 @@
                                 </td>
 
                                 <td class="text-end">
-                                    @if(!$dong->da_kiem_ke && auth()->user()->coVaiTro('admin'))
-                                        <button type="button" class="btn btn-primary" data-bs-toggle="modal"
-                                            data-bs-target="#modalKiemKe" data-thuong-hieu="{{ $dong->thuong_hieu }}">
+                                    @if($laQuanTri)
+                                        <button type="button"
+                                            class="btn {{ $dong->da_kiem_ke ? 'btn-outline-primary' : 'btn-primary' }}"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#modalKiemKe"
+                                            data-thuong-hieu="{{ $dong->thuong_hieu }}"
+                                            data-so-vo-hien-tai="{{ (int) $dong->so_vo_rong }}">
                                             <i class="bi bi-clipboard-check me-1"></i>
-                                            Kiểm kê
+                                            {{ $dong->da_kiem_ke ? 'Kiểm kê lại' : 'Kiểm kê' }}
                                         </button>
-                                    @elseif(!$dong->da_kiem_ke)
-                                        <span class="text-secondary">
-                                            Chờ quản trị viên
-                                        </span>
                                     @else
-                                        <span class="text-success">
-                                            <i class="bi bi-check2-circle me-1"></i>
-                                            Hoàn tất
-                                        </span>
+                                        <span class="text-secondary">Chờ quản trị viên</span>
                                     @endif
                                 </td>
                             </tr>
@@ -494,7 +431,6 @@
 
         {{-- LỊCH SỬ BIẾN ĐỘNG --}}
         <div class="vobinh-card mb-4" id="lichSuVoBinh">
-
             <div class="vobinh-section-header">
                 <h2 class="vobinh-section-title">
                     <i class="bi bi-clock-history me-2 text-primary"></i>
@@ -504,7 +440,6 @@
 
             <div class="vobinh-table-wrap">
                 <table class="vobinh-table">
-
                     <thead>
                         <tr>
                             <th>Thời gian</th>
@@ -541,28 +476,16 @@
                                 <td class="text-nowrap">
                                     {{ \Carbon\Carbon::parse($ls->created_at)->format('d/m/Y H:i') }}
                                 </td>
-
-                                <td class="fw-semibold">
-                                    {{ $ls->thuong_hieu }}
-                                </td>
-
+                                <td class="fw-semibold">{{ $ls->thuong_hieu }}</td>
                                 <td>{{ $tenLoai }}</td>
-
                                 <td>
                                     <span class="{{ $laTang ? 'vobinh-history-plus' : 'vobinh-history-minus' }}">
                                         {{ $laTang ? '+' : '-' }}{{ number_format($ls->so_luong) }}
                                     </span>
                                 </td>
-
                                 <td>{{ number_format($ls->ton_truoc) }}</td>
-
-                                <td class="fw-bold">
-                                    {{ number_format($ls->ton_sau) }}
-                                </td>
-
-                                <td class="text-secondary">
-                                    {{ $ls->ghi_chu ?: '—' }}
-                                </td>
+                                <td class="fw-bold">{{ number_format($ls->ton_sau) }}</td>
+                                <td class="text-secondary">{{ $ls->ghi_chu ?: '—' }}</td>
                             </tr>
                         @empty
                             <tr>
@@ -573,7 +496,6 @@
                             </tr>
                         @endforelse
                     </tbody>
-
                 </table>
             </div>
 
@@ -582,81 +504,62 @@
                     {{ $lichSu->links('pagination::bootstrap-5') }}
                 </div>
             @endif
-
         </div>
 
     </div>
 
     {{-- MODAL KIỂM KÊ --}}
-    @if(auth()->user()->coVaiTro('admin'))
+    @if($laQuanTri)
         <div class="modal fade" id="modalKiemKe" tabindex="-1" aria-labelledby="tieuDeModalKiemKe" aria-hidden="true">
-
             <div class="modal-dialog modal-dialog-centered">
-
                 <div class="modal-content border-0 shadow">
-
                     <form method="POST" action="{{ route('quan-ly.ton-kho-vo-binh.kiem-ke') }}">
-
                         @csrf
 
                         <div class="modal-header">
                             <h5 class="modal-title fw-bold" id="tieuDeModalKiemKe">
                                 <i class="bi bi-clipboard-check text-primary me-2"></i>
-                                Kiểm kê tồn vỏ đầu kỳ
+                                Kiểm kê tồn vỏ bình
                             </h5>
-
                             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
                         </div>
 
                         <div class="modal-body p-4">
-
                             <div class="alert alert-info">
-                                Nhập số vỏ rỗng thực tế đang có tại cửa hàng.
-                                Mỗi thương hiệu chỉ được kiểm kê đầu kỳ một lần.
+                                Nhập số vỏ rỗng thực tế đang có tại kho/cửa hàng. Bạn có thể kiểm kê cập nhật lại bất kỳ lúc nào.
                             </div>
 
                             <div class="mb-3">
-                                <label class="form-label fw-semibold">
-                                    Thương hiệu
-                                </label>
-
+                                <label class="form-label fw-semibold">Thương hiệu</label>
                                 <input type="text" id="tenThuongHieuKiemKe" class="form-control bg-light" readonly>
-
                                 <input type="hidden" name="thuong_hieu" id="thuongHieuKiemKe">
                             </div>
 
                             <div class="mb-3">
                                 <label class="form-label fw-semibold">
-                                    Số vỏ rỗng thực tế
-                                    <span class="text-danger">*</span>
+                                    Số vỏ rỗng thực tế <span class="text-danger">*</span>
                                 </label>
-
-                                <input type="number" name="so_vo_thuc_te" min="0" max="4294967295" class="form-control"
+                                <input type="number" name="so_vo_thuc_te" id="soVoThucTeKiemKe"
+                                    min="0" max="4294967295" class="form-control"
                                     placeholder="Nhập số lượng vỏ" required>
                             </div>
 
                             <div>
-                                <label class="form-label fw-semibold">
-                                    Ghi chú
-                                </label>
-
+                                <label class="form-label fw-semibold">Ghi chú</label>
                                 <textarea name="ghi_chu" rows="3" maxlength="1000" class="form-control"
-                                    placeholder="Ví dụ: Kiểm kê đầu kỳ tại kho chính"></textarea>
+                                    placeholder="Ví dụ: Kiểm kê định kỳ tại kho chính"></textarea>
                             </div>
-
                         </div>
 
                         <div class="modal-footer">
                             <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
                                 Hủy bỏ
                             </button>
-
                             <button type="submit" class="btn btn-primary">
                                 <i class="bi bi-check-circle me-1"></i>
                                 Xác nhận kiểm kê
                             </button>
                         </div>
-
                     </form>
                 </div>
             </div>
@@ -714,12 +617,11 @@
                 modal.addEventListener('show.bs.modal', function (event) {
                     const nut = event.relatedTarget;
                     const thuongHieu = nut.getAttribute('data-thuong-hieu');
+                    const soVoHienTai = nut.getAttribute('data-so-vo-hien-tai') ?? '0';
 
-                    document.getElementById('thuongHieuKiemKe').value =
-                        thuongHieu;
-
-                    document.getElementById('tenThuongHieuKiemKe').value =
-                        thuongHieu;
+                    document.getElementById('thuongHieuKiemKe').value = thuongHieu;
+                    document.getElementById('tenThuongHieuKiemKe').value = thuongHieu;
+                    document.getElementById('soVoThucTeKiemKe').value = soVoHienTai;
                 });
             }
         });

@@ -2,11 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\QuanLyTrangChu;
 use App\Models\SanPham;
 use App\Services\TinhKhuyenMaiService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
-use App\Models\QuanLyTrangChu;
+
 class TrangChuController extends Controller
 {
     public function index(TinhKhuyenMaiService $tinhKhuyenMai): View
@@ -33,7 +34,6 @@ class TrangChuController extends Controller
                     $sanPham,
                     $khuyenMai
                 ),
-
                 'nhan' => $tinhKhuyenMai->layNhanKhuyenMai(
                     $sanPham,
                     $khuyenMai
@@ -49,12 +49,21 @@ class TrangChuController extends Controller
                 $tenPhamVi = DB::table('danhmuc')
                     ->where('id', $khuyenMai->danh_muc_id)
                     ->value('ten_danh_muc') ?? 'Danh mục được chọn';
-            }
-
-            if ($khuyenMai->pham_vi === 'san_pham') {
+            } elseif ($khuyenMai->pham_vi === 'san_pham') {
                 $tenPhamVi = DB::table('sanpham')
                     ->where('id', $khuyenMai->san_pham_id)
                     ->value('ten_san_pham') ?? 'Sản phẩm được chọn';
+            } elseif ($khuyenMai->pham_vi === 'nhieu_san_pham') {
+                $danhSachTen = DB::table('khuyenmai_sanpham as kmsp')
+                    ->join('sanpham as sp', 'sp.id', '=', 'kmsp.san_pham_id')
+                    ->where('kmsp.khuyen_mai_id', $khuyenMai->id)
+                    ->orderBy('sp.ten_san_pham')
+                    ->pluck('sp.ten_san_pham')
+                    ->all();
+
+                $tenPhamVi = count($danhSachTen) > 0
+                    ? implode(', ', $danhSachTen)
+                    : 'Nhiều sản phẩm được chọn';
             }
         }
 
@@ -73,7 +82,9 @@ class TrangChuController extends Controller
                 ->where('id', $khuyenMai->san_pham_tang_id)
                 ->value('ten_san_pham');
         }
+
         $cauHinhTrangChu = QuanLyTrangChu::query()->first();
+
         return view('trangchu.index', [
             'sanPhams' => $sanPhams,
             'khuyenMai' => $khuyenMai,

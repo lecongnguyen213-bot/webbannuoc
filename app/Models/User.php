@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Database\Factories\UserFactory;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -14,13 +15,15 @@ use Illuminate\Notifications\Notifiable;
     'name',
     'email',
     'password',
+    'so_dien_thoai',
+    'dia_chi',
     'vai_tro_id',
 ])]
 #[Hidden([
     'password',
     'remember_token',
 ])]
-class User extends Authenticatable
+class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
@@ -51,6 +54,7 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+
     /**
      * Kiểm tra tài khoản thuộc nhóm khách hàng.
      */

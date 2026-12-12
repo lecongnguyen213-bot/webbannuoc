@@ -27,6 +27,7 @@ class DatHangController extends Controller
                 'required',
                 'regex:/^0[0-9]{9}$/'
             ],
+            'email' => ['required', 'email', 'max:255'],
             'khu_vuc_giao_hang_id' => [
                 'required',
                 'integer',
@@ -37,6 +38,7 @@ class DatHangController extends Controller
                 'string',
                 'max:500'
             ],
+
             'ghi_chu' => [
                 'nullable',
                 'string',
@@ -233,6 +235,8 @@ class DatHangController extends Controller
                     $data['ten_nguoi_nhan'],
                 'so_dien_thoai_nhan' =>
                     $data['so_dien_thoai_nhan'],
+                'email_khach_hang' =>
+                    $data['email'],
                 'dia_chi_giao' =>
                     $data['dia_chi_giao'],
                 'khu_vuc_giao_hang_id' => $khuVuc->id,
@@ -378,8 +382,10 @@ class DatHangController extends Controller
         }, 3);
 
         // Tu dong xuat kho va phan cong cho don COD da tu duyet.
-        if (DB::table('donhang')->where('id', $idDonHang)
-            ->where('trang_thai', 'da_xac_nhan')->exists()) {
+        if (
+            DB::table('donhang')->where('id', $idDonHang)
+                ->where('trang_thai', 'da_xac_nhan')->exists()
+        ) {
             $xuLy = \App\Http\Controllers\QuanLy\DonHangController::tuDongChuanBi($idDonHang);
             if ((is_array($xuLy) ? $xuLy['trangthai'] : $xuLy) !== 'thanh_cong') {
                 \Log::warning('Don COD chua xuat kho', ['don_hang_id' => $idDonHang, 'ket_qua' => $xuLy]);

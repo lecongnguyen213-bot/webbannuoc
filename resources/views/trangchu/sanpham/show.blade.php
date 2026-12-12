@@ -26,6 +26,7 @@
         }
 
         .as-detail-image {
+            position: relative;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -44,15 +45,43 @@
             object-fit: contain;
         }
 
+        .as-detail-promo-badge {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            z-index: 2;
+            padding: 8px 13px;
+            background: #e11d48;
+            color: #ffffff;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 700;
+            box-shadow: 0 5px 15px rgba(225, 29, 72, .22);
+        }
+
         .as-detail-placeholder {
             font-size: 100px;
         }
 
         .as-detail-info h1 {
-            margin: 0 0 18px;
+            margin: 0 0 14px;
             color: #123b59;
             font-size: 30px;
             line-height: 1.35;
+        }
+
+        .as-detail-promo-box {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 16px;
+            padding: 9px 14px;
+            border-radius: 10px;
+            background: #fff1f2;
+            border: 1px solid #fecdd3;
+            color: #be123c;
+            font-size: 14px;
+            font-weight: 700;
         }
 
         .as-detail-price {
@@ -63,6 +92,29 @@
             color: #0874b9;
             font-size: 28px;
             font-weight: 800;
+        }
+
+        .as-detail-old-price {
+            display: block;
+            margin-bottom: 4px;
+            color: #94a3b8;
+            font-size: 16px;
+            font-weight: 500;
+            text-decoration: line-through;
+        }
+
+        .as-detail-sale-price {
+            color: #e11d48;
+            font-size: 30px;
+            font-weight: 800;
+        }
+
+        .as-detail-saving {
+            display: block;
+            margin-top: 4px;
+            color: #15803d;
+            font-size: 14px;
+            font-weight: 700;
         }
 
         .as-detail-meta {
@@ -159,6 +211,13 @@
 @endpush
 
 @section('content')
+    @php
+        $giaGoc = (float) $sanPham->gia_ban;
+        $giaSauGiam = (float) ($giaKhuyenMai ?? $giaGoc);
+        $soTienGiam = max(0, $giaGoc - $giaSauGiam);
+        $coGiamGia = $soTienGiam > 0;
+    @endphp
+
     <section class="container as-detail">
 
         <a href="{{ route('san-pham.index') }}" class="as-detail-back">
@@ -169,6 +228,12 @@
 
             {{-- HÌNH ẢNH SẢN PHẨM --}}
             <div class="as-detail-image">
+                @if (filled($nhanKhuyenMai ?? null))
+                    <span class="as-detail-promo-badge">
+                        {{ $nhanKhuyenMai }}
+                    </span>
+                @endif
+
                 @if ($sanPham->hinh_anh)
                     <img src="{{ asset('storage/' . $sanPham->hinh_anh) }}" alt="{{ $sanPham->ten_san_pham }}">
                 @else
@@ -181,8 +246,29 @@
 
                 <h1>{{ $sanPham->ten_san_pham }}</h1>
 
+                @if (filled($nhanKhuyenMai ?? null))
+                    <div class="as-detail-promo-box">
+                        🎁 Ưu đãi áp dụng: {{ $nhanKhuyenMai }}
+                        @if (filled($khuyenMai?->tieu_de))
+                            ({{ $khuyenMai->tieu_de }})
+                        @endif
+                    </div>
+                @endif
+
                 <div class="as-detail-price">
-                    {{ number_format($sanPham->gia_ban, 0, ',', '.') }}đ
+                    @if ($coGiamGia)
+                        <span class="as-detail-old-price">
+                            {{ number_format($giaGoc, 0, ',', '.') }}đ
+                        </span>
+                        <span class="as-detail-sale-price">
+                            {{ number_format($giaSauGiam, 0, ',', '.') }}đ
+                        </span>
+                        <span class="as-detail-saving">
+                            Tiết kiệm {{ number_format($soTienGiam, 0, ',', '.') }}đ
+                        </span>
+                    @else
+                        {{ number_format($giaGoc, 0, ',', '.') }}đ
+                    @endif
                 </div>
 
                 <div class="as-detail-meta">

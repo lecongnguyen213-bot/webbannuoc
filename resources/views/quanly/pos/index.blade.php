@@ -740,9 +740,16 @@
                             <p id="pos-loai-khach" class="pos-help">Khách thường - Thanh toán đủ</p>
                         </div>
                         <div class="pos-field">
-                            <label for="giam-gia" class="pos-label">Giảm giá đơn hàng (đ)</label>
-                            <input id="giam-gia" type="number" min="0" step="1000" value="0" class="pos-input" readonly
-                                title="Giảm giá chưa được hỗ trợ bởi Service POS">
+                            <div class="pos-field-top">
+                                <label for="giam-gia" class="pos-label">Giảm giá đơn hàng (đ)</label>
+                                <div id="pos-nut-giam-si" class="hidden" style="display:flex;gap:6px">
+                                    <button type="button" class="pos-link" data-giam-pt="10">-10%</button>
+                                    <button type="button" class="pos-link" data-giam-pt="20">-20%</button>
+                                    <button type="button" class="pos-link" data-giam-pt="0" style="color:#64748b">Bỏ giảm</button>
+                                </div>
+                            </div>
+                            <input id="giam-gia" type="number" min="0" step="1000" value="0" class="pos-input" readonly>
+                            <p id="pos-ghi-chu-giam" class="pos-help">Chỉ khách sỉ mới được giảm giá trên đơn hàng.</p>
                         </div>
                         <div class="pos-total-box">
                             <div class="pos-total-caption">TỔNG THANH TOÁN</div>
@@ -854,6 +861,7 @@
             const phuongThuc = lay('pos-phuong-thuc');
             const tienKhachDua = lay('pos-tien-khach-dua');
 
+            let tongTienHangHienTai = 0;
             let tongTienCuoiCung = 0;
             let tongTienCoc = 0;
             const voKhachTra = new Map();
@@ -953,6 +961,29 @@
             // 4. TÍNH TỔNG TIỀN
             // ==========================================
 
+            function dongBoCheDoGiamGia(tongTienHang) {
+                const khachSi = laKhachSi();
+                const khuNutSi = lay('pos-nut-giam-si');
+                const ghiChuGiam = lay('pos-ghi-chu-giam');
+
+                khuNutSi.classList.toggle('hidden', !khachSi);
+                giamGia.readOnly = !khachSi;
+
+                if (!khachSi) {
+                    giamGia.value = 0;
+                    ghiChuGiam.textContent = 'Chỉ khách sỉ mới được giảm giá trên đơn hàng.';
+                    return 0;
+                }
+
+                ghiChuGiam.textContent = 'Áp dụng giảm giá trên tiền hàng (đơn giảm giá > 500.000đ sẽ lưu chờ xác nhận).';
+                const nhap = Math.max(0, Number(giamGia.value) || 0);
+                const hopLe = Math.min(tongTienHang, nhap);
+                if (hopLe !== nhap) {
+                    giamGia.value = hopLe;
+                }
+                return hopLe;
+            }
+
             function capNhatTongTien(capNhatVo = true) {
                 if (capNhatVo) capNhatVoBinh();
                 else {
@@ -968,17 +999,13 @@
                     tongTien += sp.soLuong * sp.donGia;
                 });
 
-                const giamNhap = Math.max(
-                    0,
-                    Number(giamGia.value) || 0
-                );
-
-                const giam = Math.min(tongTien, giamNhap);
+                tongTienHangHienTai = tongTien;
+                const giam = dongBoCheDoGiamGia(tongTien);
 
                 tongTienCuoiCung = Math.max(
                     0,
-                    tongTien - giam + tongTienCoc
-                );
+                    tongTien - giam
+                ) + tongTienCoc;
 
                 lay('tong-tien-giua').textContent = tien(tongTien);
 
@@ -1003,6 +1030,8 @@
                 const tong = tongTienCuoiCung;
                 const khachSi = laKhachSi();
                 const tienMat = phuongThuc.value === 'cod';
+                const giam = Math.max(0, Number(giamGia.value) || 0);
+                const choXacNhanDieuChinh = giam > 0 && (tongTienHangHienTai > 500000 || tong > 500000);
 
                 lay('pos-loai-khach').textContent = khachSi
                     ? 'Khách sỉ - Có thể yêu cầu công nợ'
@@ -1057,6 +1086,12 @@
                 if (khachSi && conNo > 0) {
                     thongBao.textContent =
                         'Cần phê duyệt công nợ: ' + tien(conNo);
+
+                    thongBao.className =
+                        'text-xs text-orange-600';
+                } else if (choXacNhanDieuChinh) {
+                    thongBao.textContent =
+                        'Đơn có điều chỉnh giá > 500.000đ: sẽ lưu ở trạng thái chưa xác nhận.';
 
                     thongBao.className =
                         'text-xs text-orange-600';
@@ -1230,7 +1265,7 @@
                 });
 
             // ==========================================
-            // 9. SỰ KIỆN THANH TOÁN
+            // 9. SỰ KIỆN THANH TOÁN & GIẢM GIÁ KHÁCH SỈ
             // ==========================================
 
             giamGia.addEventListener(
@@ -1238,9 +1273,22 @@
                 () => capNhatTongTien()
             );
 
+            document.querySelectorAll('#pos-nut-giam-si [data-giam-pt]').forEach(btn => {
+                btn.addEventListener('click', function () {
+                    if (!laKhachSi()) return;
+                    let tongTien = 0;
+                    gioHang.forEach(sp => {
+                        tongTien += sp.soLuong * sp.donGia;
+                    });
+                    const pt = Number(this.dataset.giamPt || 0);
+                    giamGia.value = pt > 0 ? Math.round((tongTien * pt) / 100) : 0;
+                    capNhatTongTien();
+                });
+            });
+
             khachHang.addEventListener(
                 'change',
-                capNhatThanhToan
+                () => capNhatTongTien()
             );
 
             thanhToanTruoc.addEventListener(
@@ -1382,11 +1430,13 @@
                     const so = voKhachTra.get(khoa) || 0;
                     return Number.isSafeInteger(so) && so >= 0 && so <= n.soBinh;
                 });
+                const giamHienTai = Math.max(0, Number(giamGia.value) || 0);
+                const giamHopLe = laKhachSi() || giamHienTai === 0;
                 const hopLe = !dangLuuDon &&
                     gioHang.size > 0 &&
                     khachHang.value !== '' &&
                     voHopLe &&
-                    Number(giamGia.value || 0) === 0 &&
+                    giamHopLe &&
                     phuongThuc.value === 'cod';
 
                 nutHoanThanh.disabled = !hopLe;
@@ -1406,6 +1456,8 @@
 
                 const khachSi = laKhachSi();
                 const tong = tongTienCuoiCung;
+                const giam = laKhachSi() ? Math.max(0, Number(giamGia.value) || 0) : 0;
+                const choXacNhanDieuChinh = giam > 0 && (tongTienHangHienTai > 500000 || tong > 500000);
                 const daTra = khachSi
                     ? Number(thanhToanTruoc.value)
                     : tong;
@@ -1426,10 +1478,12 @@
                 }
 
                 if (!confirm(
-                    'Xác nhận tạo đơn POS?\\n' +
-                    'Tổng tiền hàng: ' + tien(tong) + '\\n' +
-                    'Thu tại quầy: ' + tien(daTra) + '\\n' +
-                    (khachSi ? 'Đề nghị công nợ: ' + tien(tong - daTra) : 'Thanh toán đủ')
+                    'Xác nhận tạo đơn POS?\n' +
+                    'Tổng thanh toán: ' + tien(tong) + '\n' +
+                    'Thu tại quầy: ' + tien(daTra) + '\n' +
+                    (khachSi && daTra < tong
+                        ? 'Đề nghị công nợ: ' + tien(tong - daTra)
+                        : (choXacNhanDieuChinh ? 'Trạng thái: Chờ xác nhận (điều chỉnh giá > 500.000đ)' : 'Thanh toán đủ'))
                 )) return;
 
                 // Giữ nguyên mã yêu cầu khi gửi lại sau lỗi mạng.
@@ -1451,7 +1505,7 @@
                     vo_khach_tra: Object.fromEntries(
                         [...layNhomVo()].map(([khoa, n]) => [n.ten, voKhachTra.get(khoa) || 0])
                     ),
-                    so_tien_giam: 0,
+                    so_tien_giam: giam,
                     tien_khach_thanh_toan: daTra,
                     phuong_thuc_thanh_toan: 'cod',
                     han_cong_no: khachSi && daTra < tong
@@ -1503,6 +1557,7 @@
                     voKhachTra.clear();
                     maYeuCauDangCho = null;
                     noiDungYeuCauDangCho = null;
+                    giamGia.value = 0;
                     thanhToanTruoc.value = 0;
                     tienKhachDua.value = 0;
                     lay('ghi-chu').value = '';

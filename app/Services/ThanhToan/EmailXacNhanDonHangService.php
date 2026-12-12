@@ -8,12 +8,13 @@ class EmailXacNhanDonHangService
 {
     public function taoYeuCauGui(int $donHangId): void
     {
-        // 1. Lấy email khách và Admin từ dữ liệu hiện tại.
+        // 1. Lấy email khách (ưu tiên email nhập lúc thanh toán) và Admin.
         $don = DB::table('donhang as d')
             ->leftJoin('users as u', 'u.id', '=', 'd.khach_hang_id')
             ->where('d.id', $donHangId)
             ->where('d.trang_thai_thanh_toan', 'da_thanh_toan')
-            ->select('u.email')->first();
+            ->select(DB::raw('COALESCE(NULLIF(d.email_khach_hang, \'\'), u.email) as email'))
+            ->first();
         if (!$don)
             return;
 

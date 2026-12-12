@@ -30,16 +30,75 @@ use App\Http\Controllers\QuanLy\CongNoController;
 use App\Http\Controllers\QuanLy\BaoCaoController;
 use App\Http\Controllers\QuanLy\ThongKeTruyCapController;
 use App\Http\Controllers\QuanLy\DoiSoatGiaoHangController;
+use App\Http\Controllers\ChatTuVanController;
+use App\Http\Controllers\QuanLy\PhieuNhapController;
+use App\Http\Controllers\DangKyController;
+use Illuminate\Foundation\Auth\EmailVerificationRequest;
+use Illuminate\Http\Request;
+use App\Models\User;
+use Illuminate\Auth\Events\Verified;
+use Illuminate\Support\Facades\Auth;
+// Đăng ký tài khoản
+Route::middleware('guest')->group(function () {
+    Route::get('/dang-ky', [DangKyController::class, 'hienThiForm'])->name('dang-ky');
+    Route::post('/dang-ky', [DangKyController::class, 'xuLyDangKy'])->name('xu-ly-dang-ky');
+});
+
+// Trang thông báo chờ xác thực & gửi lại email xác thực
+Route::middleware('auth')->group(function () {
+    Route::get('/email/xac-thuc', function () {
+        if (Auth::user()?->hasVerifiedEmail()) {
+            return redirect()->route('trang-chu');
+        }
+
+        return view('xac-thuc-email');
+    })->name('verification.notice');
+
+    Route::post('/email/gui-lai-xac-thuc', function (Request $request) {
+        if ($request->user()->hasVerifiedEmail()) {
+            return redirect()->route('trang-chu');
+        }
+
+        $request->user()->sendEmailVerificationNotification();
+
+        return back()->with('thanh_cong', 'Đã gửi lại liên kết xác thực vào email của bạn.');
+    })->middleware('throttle:6,1')->name('verification.send');
+});
+
+// Xử lý khi người dùng bấm vào link xác thực trong email
+Route::get('/email/xac-thuc/{id}/{hash}', function (Request $request, int $id, string $hash) {
+    $user = User::findOrFail($id);
+
+    if (! hash_equals((string) $hash, sha1($user->getEmailForVerification()))) {
+        abort(403, 'Liên kết xác thực không hợp lệ.');
+    }
+
+    if (! Auth::check() || (int) Auth::id() !== (int) $user->id) {
+        Auth::login($user);
+        $request->session()->regenerate();
+    }
+
+    if (! $user->hasVerifiedEmail()) {
+        $user->markEmailAsVerified();
+        event(new Verified($user));
+    }
+
+    return redirect()
+        ->route('trang-chu')
+        ->with('thanh_cong', 'Xác thực email thành công! Tài khoản của bạn đã được kích hoạt.');
+})->middleware(['signed', 'throttle:6,1'])->name('verification.verify');
+//AICHAT
+Route::post('/chat-tu-van-san-pham', [ChatTuVanController::class, 'hoi'])
+    ->name('chat-tu-van.hoi');
 /*
 |--------------------------------------------------------------------------
 | 1. TRANG CHỦ CÔNG KHAI
 |--------------------------------------------------------------------------
 | Tất cả người dùng đều truy cập được.
 */
-
 Route::get('/', [TrangChuController::class, 'index'])
+    ->middleware('throttle:session-daily')
     ->name('trang-chu');
-
 Route::get('/tin-tuc', [CongKhaiTinTucController::class, 'index'])->name('tin-tuc.index');
 Route::get('/tin-tuc/{slug}', [CongKhaiTinTucController::class, 'show'])->name('tin-tuc.show');
 
@@ -214,8 +273,14 @@ Route::middleware([
         Route::delete('/danh-muc-tin-tuc/{danhMuc}', [DanhMucTinTucController::class, 'destroy'])->name('danh-muc-tin-tuc.destroy');
 
         Route::get('/', function () {
-            if (auth()->user()->coVaiTro('giao_hang')) {
+            $nguoiDung = auth()->user();
+
+            if ($nguoiDung?->coVaiTro('giao_hang')) {
                 return redirect()->route('giao-hang.don-hang.index');
+            }
+
+            if ($nguoiDung?->coVaiTro('admin') || $nguoiDung?->coVaiTro('nhan_vien')) {
+                return redirect()->route('quan-ly.bao-cao.index');
             }
 
             return view('admin.dashboard');
@@ -244,7 +309,7 @@ Route::middleware([
     ->prefix('quan-ly')
     ->name('quan-ly.')
     ->group(function () {
-         // Cac route doi soat tien giao hang.
+        // Cac route doi soat tien giao hang.
         Route::get(
             '/doi_soat_giao_hang',
             [DoiSoatGiaoHangController::class, 'index']
@@ -263,7 +328,7 @@ Route::middleware([
         )
             ->whereNumber('nhan_vien_id')
             ->name('doi_soat_giao_hang.xac_nhan');
-            //route đơn hàng
+        //route đơn hàng
         Route::get('/don-hang', [
             DonHangController::class,
             'index'
@@ -344,6 +409,20 @@ Route::middleware([
                 ])
                     ->whereNumber('id')
                     ->name('hoan-tien');
+            });
+        Route::prefix('phieu-nhap')
+            ->name('phieu-nhap.')
+            ->group(function () {
+                Route::get('/', [PhieuNhapController::class, 'index'])->name('index');
+                Route::get('/them', [PhieuNhapController::class, 'create'])->name('create');
+                Route::post('/', [PhieuNhapController::class, 'store'])->name('store');
+                Route::get('/{id}', [PhieuNhapController::class, 'show'])->whereNumber('id')->name('show');
+                Route::get('/{id}/sua', [PhieuNhapController::class, 'edit'])->whereNumber('id')->name('edit');
+                Route::put('/{id}', [PhieuNhapController::class, 'update'])->whereNumber('id')->name('update');
+                Route::post('/{id}/xac-nhan', [PhieuNhapController::class, 'xacNhan'])->whereNumber('id')->name('xac-nhan');
+                Route::post('/{id}/huy', [PhieuNhapController::class, 'huy'])->whereNumber('id')->name('huy');
+                Route::post('/nha-phan-phoi', [PhieuNhapController::class, 'storeNhaPhanPhoi'])->name('nha-phan-phoi.store');
+                Route::get('/cong-no-vo', [PhieuNhapController::class, 'congNoVo'])->name('cong-no-vo');
             });
         // Quản lý tồn kho
         Route::get('/ton-kho', [TonKhoController::class, 'index'])

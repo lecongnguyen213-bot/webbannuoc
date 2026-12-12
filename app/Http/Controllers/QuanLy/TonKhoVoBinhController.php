@@ -109,7 +109,7 @@ class TonKhoVoBinhController extends Controller
             ->route('quan-ly.ton-kho-vo-binh.index')
             ->with(
                 'success',
-                'Kiểm kê tồn vỏ đầu kỳ thành công.'
+                'Cập nhật kiểm kê tồn vỏ thành công.'
             );
     }
 }

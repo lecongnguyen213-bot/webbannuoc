@@ -4,7 +4,6 @@ namespace App\Http\Requests\QuanLy;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
-use Illuminate\Validation\Validator;
 
 class LuuDonPosRequest extends FormRequest
 {
@@ -21,6 +20,10 @@ class LuuDonPosRequest extends FormRequest
         if ($this->input('ghi_chu') === '') {
             $this->merge(['ghi_chu' => null]);
         }
+
+        if ($this->input('lydodexuat') === '') {
+            $this->merge(['lydodexuat' => null]);
+        }
     }
 
     public function rules(): array
@@ -36,38 +39,12 @@ class LuuDonPosRequest extends FormRequest
             'vo_khach_tra.*' => ['required', 'integer', 'min:0', 'max:100000'],
             'so_tien_giam' => ['sometimes', 'integer', 'min:0'],
             'dieukhoandacbiet' => ['sometimes', 'boolean'],
-            'lydodexuat' => ['nullable', 'required_if:dieukhoandacbiet,1', 'string', 'max:1000'],
+            'lydodexuat' => ['nullable', 'string', 'max:1000'],
             'tien_khach_thanh_toan' => ['required', 'integer', 'min:0'],
             'phuong_thuc_thanh_toan' => ['required', Rule::in(['cod', 'chuyen_khoan'])],
             'han_cong_no' => ['nullable', 'integer', Rule::in([7, 14, 30])],
             'ghi_chu' => ['nullable', 'string', 'max:2000'],
         ];
-    }
-
-    public function withValidator(Validator $validator): void
-    {
-        $validator->after(function (Validator $validator): void {
-            $giamGia = (int) $this->input('so_tien_giam', 0);
-            $dacBiet = $this->boolean('dieukhoandacbiet') || $giamGia > 0;
-
-            if (!$dacBiet) {
-                return;
-            }
-
-            if (trim((string) $this->input('lydodexuat', '')) === '') {
-                $validator->errors()->add(
-                    'lydodexuat',
-                    'Đơn có điều khoản hoặc giá đặc biệt phải có lý do đề xuất.'
-                );
-            }
-
-            if ((int) $this->input('tien_khach_thanh_toan', 0) !== 0) {
-                $validator->errors()->add(
-                    'tien_khach_thanh_toan',
-                    'Đơn đặc biệt chỉ được thu tiền sau khi Admin duyệt.'
-                );
-            }
-        });
     }
 
     public function attributes(): array

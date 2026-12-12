@@ -4,6 +4,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Lê Gia Phát Water')</title>
     <style>
@@ -143,8 +147,28 @@
 
         .header-account {
             justify-content: flex-end;
-            flex-wrap: wrap;
-            gap: 7px;
+            align-items: center;
+            flex-wrap: nowrap;
+            gap: 8px;
+        }
+
+        .auth-actions {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .btn-register {
+            background: #eef7fd;
+            color: var(--primary-dark);
+            border-color: #b7dcf5;
+        }
+
+        .btn-register:hover {
+            background: #dff0fc;
+            border-color: var(--primary);
+            color: var(--primary-dark);
         }
 
         .nav-user {
@@ -349,6 +373,11 @@
                 border-top: 1px solid var(--border);
             }
 
+            .header-account {
+                justify-content: flex-start;
+                flex-wrap: wrap;
+            }
+
             .navbar-inner {
                 padding: 9px 0;
                 flex-wrap: wrap;
@@ -384,6 +413,14 @@
 
             .header-account {
                 justify-content: flex-start;
+            }
+
+            .auth-actions {
+                width: 100%;
+            }
+
+            .auth-actions .btn {
+                flex: 1;
             }
 
             .logo {
@@ -640,8 +677,10 @@
                             <button class="btn btn-primary" type="submit">Đăng xuất</button>
                         </form>
                     @else
-                        <a href="{{ route('dang-nhap') }}" class="btn btn-primary">Đăng nhập</a>
-                        <span class="header-description">Đăng ký: sẽ bổ sung khi có route</span>
+                        <div class="auth-actions">
+                            <a href="{{ route('dang-nhap') }}" class="btn btn-primary">Đăng nhập</a>
+                            <a href="{{ route('dang-ky') }}" class="btn btn-register">Đăng ký</a>
+                        </div>
                     @endauth
                 </div>
             </div>
@@ -709,11 +748,203 @@
                     rel="noopener noreferrer">Zalo</a>@endif
                 </div>
             </div>
-            <div class="copyright">© {{ date('Y') }} {{ $cauHinhTrangChu?->ten_website ?: 'LÊ Gia Phát Water' }}. Hệ thống bán
+            <div class="copyright">© {{ date('Y') }} {{ $cauHinhTrangChu?->ten_website ?: 'LÊ Gia Phát Water' }}. Hệ
+                thống bán
                 nước uống trực tuyến.</div>
         </div>
     </footer>
     @stack('scripts')
+    <style>
+        .as-chat-btn {
+            position: fixed;
+            right: 22px;
+            bottom: 22px;
+            z-index: 9990;
+            padding: 13px 18px;
+            border: none;
+            border-radius: 999px;
+            background: #0874b9;
+            color: #fff;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(8, 116, 185, .3);
+        }
+
+        .as-chat-box {
+            position: fixed;
+            right: 22px;
+            bottom: 78px;
+            z-index: 9991;
+            width: min(360px, calc(100vw - 32px));
+            background: #fff;
+            border: 1px solid #d5e5f2;
+            border-radius: 16px;
+            box-shadow: 0 16px 40px rgba(15, 55, 85, .18);
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .as-chat-box.open {
+            display: flex;
+        }
+
+        .as-chat-head {
+            background: #0874b9;
+            color: #fff;
+            padding: 13px 16px;
+            font-weight: 700;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .as-chat-head button {
+            background: transparent;
+            border: none;
+            color: #fff;
+            font-size: 18px;
+            cursor: pointer;
+        }
+
+        .as-chat-messages {
+            padding: 14px;
+            height: 280px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            background: #f8fbfe;
+        }
+
+        .as-chat-msg {
+            max-width: 85%;
+            padding: 10px 12px;
+            border-radius: 12px;
+            font-size: 14px;
+            line-height: 1.45;
+            white-space: pre-line;
+        }
+
+        .as-chat-msg.bot {
+            background: #e8f4fc;
+            color: #123c5a;
+            align-self: flex-start;
+        }
+
+        .as-chat-msg.user {
+            background: #0874b9;
+            color: #fff;
+            align-self: flex-end;
+        }
+
+        .as-chat-form {
+            display: flex;
+            border-top: 1px solid #e2e8f0;
+            padding: 8px;
+            gap: 8px;
+            background: #fff;
+        }
+
+        .as-chat-form input {
+            flex: 1;
+            border: 1px solid #cbd5e1;
+            border-radius: 9px;
+            padding: 9px 11px;
+            font-size: 14px;
+        }
+
+        .as-chat-form button {
+            border: none;
+            border-radius: 9px;
+            background: #0874b9;
+            color: #fff;
+            padding: 0 14px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+    </style>
+
+    <button type="button" class="as-chat-btn" id="as-chat-toggle">💬 Tư vấn sản phẩm</button>
+
+    <div class="as-chat-box" id="as-chat-box" aria-label="Chat tư vấn sản phẩm">
+        <div class="as-chat-head">
+            <span>Tư vấn sản phẩm</span>
+            <button type="button" id="as-chat-close" aria-label="Đóng">×</button>
+        </div>
+        <div class="as-chat-messages" id="as-chat-messages">
+            <div class="as-chat-msg bot">Xin chào! Tôi chỉ hỗ trợ tư vấn sản phẩm dựa trên dữ liệu cửa hàng.</div>
+        </div>
+        <form class="as-chat-form" id="as-chat-form">
+            <input type="text" id="as-chat-input" placeholder="Hỏi về sản phẩm, giá, tồn kho..." required
+                autocomplete="off">
+            <button type="submit">Gửi</button>
+        </form>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const toggleBtn = document.getElementById('as-chat-toggle');
+            const closeBtn = document.getElementById('as-chat-close');
+            const chatBox = document.getElementById('as-chat-box');
+            const chatForm = document.getElementById('as-chat-form');
+            const chatInput = document.getElementById('as-chat-input');
+            const messagesEl = document.getElementById('as-chat-messages');
+
+            if (!toggleBtn || !chatBox || !chatForm) return;
+
+            toggleBtn.addEventListener('click', function () {
+                chatBox.classList.toggle('open');
+                if (chatBox.classList.contains('open')) chatInput.focus();
+            });
+
+            closeBtn?.addEventListener('click', function () {
+                chatBox.classList.remove('open');
+            });
+
+            function themTinNhan(text, loai) {
+                const div = document.createElement('div');
+                div.className = 'as-chat-msg ' + loai;
+                div.textContent = text;
+                messagesEl.appendChild(div);
+                messagesEl.scrollTop = messagesEl.scrollHeight;
+                return div;
+            }
+
+            chatForm.addEventListener('submit', async function (e) {
+                e.preventDefault();
+                const noiDung = chatInput.value.trim();
+                if (!noiDung) return;
+
+                themTinNhan(noiDung, 'user');
+                chatInput.value = '';
+                chatInput.disabled = true;
+
+                const loadingEl = themTinNhan('Đang tra cứu...', 'bot');
+
+                try {
+                    const res = await fetch("{{ route('chat-tu-van.hoi') }}", {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '{{ csrf_token() }}'
+                        },
+                        body: JSON.stringify({ tin_nhan: noiDung })
+                    });
+
+                    const data = await res.json();
+                    loadingEl.textContent = data.tra_loi || 'Ngoài phạm vi';
+                } catch (err) {
+                    loadingEl.textContent = 'Lỗi kết nối.';
+                } finally {
+                    chatInput.disabled = false;
+                    chatInput.focus();
+                }
+            });
+        });
+    </script>
 </body>
 
-</html> 
+</html>

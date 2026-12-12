@@ -1,4 +1,3 @@
-
 @extends('layouts.trangchu')
 
 @section('title', 'Trang chủ - Lê Gia Phát Water')
@@ -162,6 +161,11 @@
         overflow: hidden;
     }
 
+    .product-image-link {
+        text-decoration: none;
+        color: inherit;
+    }
+
     .product-image img {
         width: 100%;
         height: 100%;
@@ -215,6 +219,16 @@
         line-height: 1.5;
     }
 
+    .product-name-link {
+        color: inherit;
+        text-decoration: none;
+        transition: color .2s ease;
+    }
+
+    .product-name-link:hover {
+        color: #0874b9;
+    }
+
     .product-meta {
         color: #718296;
         font-size: 13px;
@@ -246,38 +260,94 @@
         font-weight: bold;
     }
 
-    /* BENEFITS */
+    /* GIỚI THIỆU - LỢI ÍCH NỔI BẬT */
+
+    .benefits-section {
+        padding-top: 85px;
+    }
 
     .benefits {
         display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 20px;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 24px;
     }
 
     .benefit {
-        background: white;
-        border: 1px solid #e4edf5;
-        border-radius: 16px;
-        padding: 28px;
-        transition: transform .25s, box-shadow .25s;
+        position: relative;
+        background: linear-gradient(180deg, #ffffff 0%, #f7fcff 100%);
+        border: 1px solid #dbeefa;
+        border-radius: 22px;
+        padding: 30px 28px;
+        box-shadow: 0 10px 28px rgba(8, 116, 185, .05);
+        transition: transform .28s ease, box-shadow .28s ease, border-color .28s ease;
+    }
+
+    .benefit::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 28px;
+        right: 28px;
+        height: 3px;
+        border-radius: 0 0 8px 8px;
+        background: linear-gradient(90deg, #0874b9, #08a6d2);
+        opacity: .75;
+        transition: opacity .28s ease;
     }
 
     .benefit:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 12px 28px rgba(17,80,120,.08);
+        transform: translateY(-6px);
+        border-color: #9dd4f0;
+        box-shadow: 0 18px 38px rgba(8, 116, 185, .12);
+    }
+
+    .benefit:hover::before {
+        opacity: 1;
+    }
+
+    .benefit-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 18px;
     }
 
     .benefit-icon {
-        font-size: 32px;
+        width: 56px;
+        height: 56px;
+        border-radius: 16px;
+        background: linear-gradient(135deg, #e0f3fe, #c9ebfc);
+        border: 1px solid #b9e2f8;
+        display: grid;
+        place-items: center;
+        font-size: 26px;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, .8);
+    }
+
+    .benefit-tag {
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: .6px;
+        text-transform: uppercase;
+        color: #0874b9;
+        background: #edf7fd;
+        padding: 6px 11px;
+        border-radius: 999px;
     }
 
     .benefit h3 {
-        margin-bottom: 8px;
+        margin: 0 0 10px;
+        font-size: 21px;
+        font-weight: 700;
+        color: #123d63;
+        line-height: 1.35;
     }
 
     .benefit p {
-        color: #718296;
-        font-size: 14px;
+        margin: 0;
+        color: #5b7086;
+        font-size: 15.5px;
+        line-height: 1.65;
     }
 
     /* RESPONSIVE */
@@ -303,6 +373,11 @@
 
         .benefits {
             grid-template-columns: 1fr;
+            gap: 18px;
+        }
+
+        .benefit {
+            padding: 24px 22px;
         }
     }
 
@@ -714,19 +789,6 @@
     font-size: 17px;
 }
 
-/* Giới thiệu */
-.benefit {
-    padding: 32px;
-}
-
-.benefit h3 {
-    font-size: 21px;
-}
-
-.benefit p {
-    font-size: 16px;
-}
-
 /* Responsive */
 @media (max-width: 1100px) {
     .product-grid {
@@ -743,7 +805,6 @@
         height: 220px;
     }
 }
-
 @media (max-width: 520px) {
     .product-grid {
         grid-template-columns: 1fr;
@@ -969,11 +1030,13 @@
     @php $hetHang = (int) $sanPham->ton_kha_dung <= 0; @endphp
     <article class="product-card {{ $hetHang ? 'as-het-hang' : '' }}">
         @if ($hetHang)
-            <div class="as-het-hang-overlay"><span>SOLD OUT</span></div>
+            <div class="as-het-hang-overlay"><span>HET HANG</span></div>
         @endif
 
-        <div class="product-image">
-{{-- Nhãn khuyến mãi --}}
+        <a href="{{ route('san-pham.show', $sanPham->id) }}"
+           class="product-image product-image-link"
+           aria-label="Xem chi tiết {{ $sanPham->ten_san_pham }}">
+            {{-- Nhãn khuyến mãi --}}
             @if ($nhanKhuyenMai)
                 <span class="product-promo-badge">
                     {{ $nhanKhuyenMai }}
@@ -1003,7 +1066,7 @@
                     💧
                 </span>
             @endif
-        </div>
+        </a>
   <div class="product-body">
 
     <span class="product-brand">
@@ -1011,7 +1074,9 @@
     </span>
 
     <h3 class="product-name">
-        {{ $sanPham->ten_san_pham }}
+        <a href="{{ route('san-pham.show', $sanPham->id) }}" class="product-name-link">
+            {{ $sanPham->ten_san_pham }}
+        </a>
     </h3>
 
             <div class="product-meta">
@@ -1099,7 +1164,7 @@
     </section>
 
     {{-- GIỚI THIỆU --}}
-    <section class="section container" id="gioi-thieu">
+    <section class="benefits-section container" id="gioi-thieu">
 
         <div class="section-header">
             <div>
@@ -1110,13 +1175,20 @@
                 <h2 class="section-title">
                     Nước uống tiện lợi cho mọi nhà
                 </h2>
+
+                <p class="section-description">
+                    Cam kết nguồn nước chính hãng, giao nhanh đúng hẹn và quản lý vỏ bình minh bạch.
+                </p>
             </div>
         </div>
 
         <div class="benefits">
 
             <div class="benefit">
-                <div class="benefit-icon">💧</div>
+                <div class="benefit-top">
+                    <div class="benefit-icon" aria-hidden="true">💧</div>
+                    <span class="benefit-tag">Chất lượng</span>
+                </div>
                 <h3>Đa dạng sản phẩm</h3>
                 <p>
                     Nhiều lựa chọn nước đóng chai và nước bình
@@ -1125,7 +1197,10 @@
             </div>
 
             <div class="benefit">
-                <div class="benefit-icon">🚚</div>
+                <div class="benefit-top">
+                    <div class="benefit-icon" aria-hidden="true">🚚</div>
+                    <span class="benefit-tag">Nhanh chóng</span>
+                </div>
                 <h3>Giao hàng tận nơi</h3>
                 <p>
                     Đặt hàng trực tuyến và theo dõi
@@ -1134,7 +1209,10 @@
             </div>
 
             <div class="benefit">
-                <div class="benefit-icon">♻️</div>
+                <div class="benefit-top">
+                    <div class="benefit-icon" aria-hidden="true">♻️</div>
+                    <span class="benefit-tag">Minh bạch</span>
+                </div>
                 <h3>Quản lý vỏ bình</h3>
                 <p>
                     Hỗ trợ theo dõi vỏ bình, tiền cọc

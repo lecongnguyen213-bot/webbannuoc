@@ -173,7 +173,11 @@
                             <input id="tt-sdt" name="so_dien_thoai_nhan" type="tel" required maxlength="20"
                                 value="{{ old('so_dien_thoai_nhan') }}" placeholder="Nhập số điện thoại" autocomplete="tel">
                         </div>
-
+<div class="tt-field">
+                            <label for="tt-email">Email nhận thông tin đơn hàng</label>
+                            <input id="tt-email" name="email" type="email" required maxlength="255"
+                                value="{{ old('email', auth()->user()->email ?? '') }}" placeholder="Nhập email nhận thông tin đơn" autocomplete="email">
+                        </div>
                         <div class="tt-alert">
                             Lê Gia Phát Water chỉ nhận giao hàng tại các
                             phường/xã đang được cửa hàng hỗ trợ.

@@ -11,7 +11,7 @@ class TonKhoController extends Controller
 {
     // Ngưỡng cảnh báo đã thống nhất
     private const NGUONG_CANH_BAO = 50;
-
+    private const GIOI_HANG_NHAP=100000;
     public function index(Request $request): View
     {
         $tuKhoa = trim((string) $request->query('q', ''));

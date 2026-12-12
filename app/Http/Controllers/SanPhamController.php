@@ -3,10 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Models\SanPham;
+use App\Services\TinhKhuyenMaiService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
-use App\Services\TinhKhuyenMaiService;
+
 class SanPhamController extends Controller
 {
     public function index(
@@ -64,6 +65,7 @@ class SanPhamController extends Controller
         $sanPhams = $truyVan
             ->paginate(12)
             ->withQueryString();
+
         // Lấy chương trình khuyến mãi đang áp dụng.
         $khuyenMai = $tinhKhuyenMai->layKhuyenMaiHienTai();
 
@@ -82,20 +84,32 @@ class SanPhamController extends Controller
                 ),
             ];
         }
+
         return view('trangchu.sanpham.index', compact(
             'sanPhams',
             'danhMucs',
             'danhMucId',
             'sapXep',
+            'khuyenMai',
             'thongTinKhuyenMaiSanPham'
         ));
     }
-    public function show(int $id): View
+
+    public function show(int $id, TinhKhuyenMaiService $tinhKhuyenMai): View
     {
         $sanPham = SanPham::query()
             ->where('trang_thai', 1)
             ->findOrFail($id);
 
-        return view('trangchu.sanpham.show', compact('sanPham'));
+        $khuyenMai = $tinhKhuyenMai->layKhuyenMaiHienTai();
+        $giaKhuyenMai = $tinhKhuyenMai->tinhGiaSanPham($sanPham, $khuyenMai);
+        $nhanKhuyenMai = $tinhKhuyenMai->layNhanKhuyenMai($sanPham, $khuyenMai);
+
+        return view('trangchu.sanpham.show', compact(
+            'sanPham',
+            'khuyenMai',
+            'giaKhuyenMai',
+            'nhanKhuyenMai'
+        ));
     }
 }

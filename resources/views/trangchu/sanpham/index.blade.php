@@ -169,6 +169,7 @@
         }
 
         .as-catalog-image {
+            position: relative;
             width: 100%;
             height: 220px;
             display: flex;
@@ -183,6 +184,23 @@
             height: 100%;
             object-fit: contain;
             padding: 16px;
+        }
+
+        .as-catalog-promo-badge {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            z-index: 2;
+            max-width: 72%;
+            padding: 6px 10px;
+            background: #e11d48;
+            color: #ffffff;
+            border-radius: 9px;
+            font-size: 12px;
+            font-weight: 700;
+            line-height: 1.35;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(225, 29, 72, .22);
         }
 
         .as-catalog-no-image {
@@ -434,7 +452,6 @@
 .as-het-hang-overlay { position: absolute; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,.22); cursor: not-allowed; pointer-events: auto; overflow: hidden; }
 .as-het-hang-overlay span { display: block; width: max-content; max-width: 90%; padding: 9px 15px 7px; border: 5px solid #c91622; outline: 2px dashed rgba(201,22,34,.7); outline-offset: -10px; border-radius: 5px; color: #c91622; background: transparent; font-family: Georgia, 'Times New Roman', serif; font-weight: 900; font-size: clamp(21px, 3vw, 39px); line-height: 1; letter-spacing: -1.5px; text-align: center; white-space: nowrap; transform: rotate(-12deg); text-shadow: 1px 1px 0 rgba(201,22,34,.25); opacity: .91; box-shadow: 0 0 0 1px rgba(201,22,34,.25) inset; }
 .as-het-hang-overlay span::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(105deg, transparent 0 5px, rgba(255,255,255,.65) 6px 7px, transparent 8px 13px); pointer-events: none; mix-blend-mode: screen; }
-
 </style>
 
     <section class="container as-catalog-page">
@@ -463,17 +480,12 @@
                     </a>
 
                     @foreach ($danhMucs as $danhMuc)
-                                    <a href="{{ route('san-pham.index', [
-                            'danh_muc' => $danhMuc->id,
-                            'sap_xep' => $sapXep
-                        ]) }}" class="as-catalog-category {{
-                            (string) $danhMucId === (string) $danhMuc->id
-                            ? 'is-active'
-                            : ''
-                                                                                                                            }}">
-                                        <span>{{ $danhMuc->ten_danh_muc }}</span>
-                                        <span>›</span>
-                                    </a>
+                        @php $dangChon = (string) $danhMucId === (string) $danhMuc->id; @endphp
+                        <a href="{{ route('san-pham.index', ['danh_muc' => $danhMuc->id, 'sap_xep' => $sapXep]) }}"
+                            class="as-catalog-category {{ $dangChon ? 'is-active' : '' }}">
+                            <span>{{ $danhMuc->ten_danh_muc }}</span>
+                            <span>›</span>
+                        </a>
                     @endforeach
 
                 </nav>
@@ -526,14 +538,28 @@
                     <div class="as-catalog-grid">
 
                         @foreach ($sanPhams as $sanPham)
-                            @php $hetHang = (int) $sanPham->ton_kha_dung <= 0; @endphp
+                            @php
+                                $hetHang = (int) $sanPham->ton_kha_dung <= 0;
+                                $thongTinKM = $thongTinKhuyenMaiSanPham[$sanPham->id] ?? [];
+                                $nhanKhuyenMai = $thongTinKM['nhan'] ?? null;
+                                $giaGoc = (float) $sanPham->gia_ban;
+                                $giaSauGiam = (float) ($thongTinKM['gia'] ?? $giaGoc);
+                                $soTienGiam = max(0, $giaGoc - $giaSauGiam);
+                                $coGiamGia = $soTienGiam > 0;
+                            @endphp
                             <article class="as-catalog-card {{ $hetHang ? 'as-het-hang' : '' }}">
                                 @if ($hetHang)
-                                    <div class="as-het-hang-overlay"><span>SOLD OUT</span></div>
+                                    <div class="as-het-hang-overlay"><span>HET HANG</span></div>
                                 @endif
 
                                 <a href="{{ route('san-pham.show', $sanPham->id) }}" class="as-catalog-image as-catalog-image-link"
                                     aria-label="Xem chi tiết {{ $sanPham->ten_san_pham }}">
+                                    @if (filled($nhanKhuyenMai))
+                                        <span class="as-catalog-promo-badge">
+                                            {{ $nhanKhuyenMai }}
+                                        </span>
+                                    @endif
+
                                     @if ($sanPham->hinh_anh)
                                         <img src="{{ asset('storage/' . $sanPham->hinh_anh) }}" alt="{{ $sanPham->ten_san_pham }}"
                                             loading="lazy">
@@ -560,20 +586,6 @@
                                         {{ $sanPham->don_vi_tinh }}
                                     </p>
 
-                                    @php
-                                        $thongTinKM = $thongTinKhuyenMaiSanPham[$sanPham->id] ?? null;
-
-                                        $soTienGiam = (float) (
-                                            $thongTinKM['gia']['so_tien_giam'] ?? 0
-                                        );
-
-                                        $giaGoc = (float) $sanPham->gia_ban;
-
-                                        $giaSauGiam = max(0, $giaGoc - $soTienGiam);
-
-                                        $coGiamGia = $soTienGiam > 0;
-                                    @endphp
-
                                     <div class="as-catalog-bottom">
                                         <div class="as-catalog-price">
                                             @if ($coGiamGia)
@@ -584,7 +596,7 @@
                                                     {{ number_format($giaSauGiam, 0, ',', '.') }}đ
                                                 </div>
                                                 <div class="as-catalog-saving">
-                                                    Tiết kiệm {{ number_format($giaGoc - $giaSauGiam, 0, ',', '.') }}đ
+                                                    Tiết kiệm {{ number_format($soTienGiam, 0, ',', '.') }}đ
                                                 </div>
                                             @else
                                                 <div class="as-catalog-sale-price">

@@ -167,6 +167,8 @@
         </form>
 
         <div class="lien-ket">
+            <a href="{{ route('dang-ky') }}">Đăng ký</a>
+            <br>
             <a href="{{ route('trang-chu') }}">
                 Quay về trang chủ
             </a>
