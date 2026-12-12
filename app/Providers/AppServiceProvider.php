@@ -21,6 +21,9 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        if ($this->app->environment('production')) {
+            \Illuminate\Support\Facades\URL::forceScheme('https');
+        }
         RateLimiter::for('session-daily', function (Request $request) {
             return Limit::perDay(200)->by($request->session()->getId());
         });
