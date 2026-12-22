@@ -1,0 +1,1688 @@
+/* Homepage - Lê Gia Phát Water */
+.home-page {
+    --home-ink: #143b58;
+    --home-accent: #087ac4;
+    --home-radius: 22px;
+    --home-shadow: 0 12px 30px rgba(10,78,121,.09);
+    padding-top: 22px;
+}
+
+/* ==============================
+   NÚT BẤM
+================================= */
+
+.home-button {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 18px;
+    border: 1px solid transparent;
+    border-radius: 11px;
+    font-size: 14px;
+    font-weight: 800;
+    line-height: 1.5;
+    width: fit-content;
+    transition: background-position .4s, transform .25s, box-shadow .25s;
+}
+
+.home-button span,
+.home-view-all span {
+    display: inline-block;
+    transition: transform .25s;
+}
+
+.home-button-blue {
+    color: #fff;
+    background: linear-gradient(110deg,#087ac4,#067fab,#087ac4);
+    background-size: 200% 100%;
+}
+
+/* ==============================
+   HIỆU ỨNG BONG BÓNG NƯỚC
+================================= */
+
+.home-banner-zone {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding: 10px 0 26px;
+    background:
+        radial-gradient(ellipse at 0% 22%, #bcecff70, transparent 32%),
+        radial-gradient(ellipse at 100% 67%, #8de2f457, transparent 34%),
+        linear-gradient(180deg, transparent 0%, #e7f8fd9c 45%, transparent 100%);
+}
+
+.home-banner-zone > section {
+    position: relative;
+    z-index: 1;
+}
+
+.home-water-bubbles {
+    position: absolute;
+    z-index: 0;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.water-bubble {
+    --bubble-size: 48px;
+    --bubble-left: 3%;
+    --bubble-top: 4%;
+    --bubble-duration: 10s;
+    --bubble-delay: 0s;
+    --bubble-drift: 24px;
+
+    position: absolute;
+    left: var(--bubble-left);
+    top: 104%;
+    width: var(--bubble-size);
+    height: var(--bubble-size);
+    border-radius: 50%;
+    pointer-events: none;
+
+    animation: water-rise var(--bubble-duration)
+        var(--bubble-delay) linear infinite;
+}
+
+.water-bubble::before,
+.water-bubble::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.water-bubble::before {
+    border: 1px solid #6bc7ebcf;
+
+    background:
+        radial-gradient(
+            ellipse at 26% 23%,
+            #fff 0%,
+            #ffffffc0 8%,
+            transparent 25%
+        ),
+        radial-gradient(
+            circle at 72% 78%,
+            #ffffff90,
+            transparent 27%
+        ),
+        radial-gradient(
+            circle at 50% 50%,
+            #d8f7ff25 28%,
+            #a9e3fa55 65%,
+            #66c7efa8 100%
+        );
+
+    box-shadow:
+        inset 2px 2px 6px #fff,
+        inset -3px -4px 10px #34acdb35,
+        0 2px 9px #1589bc20;
+
+    animation: water-shell var(--bubble-duration)
+        var(--bubble-delay) linear infinite;
+}
+
+/* Giọt nước bắn ra khi bong bóng vỡ */
+.water-bubble::after {
+    background:
+        radial-gradient(circle at 50% 5%, #59bce5 0 2px, transparent 3px),
+        radial-gradient(circle at 89% 26%, #9fdef5 0 2px, transparent 3px),
+        radial-gradient(circle at 92% 73%, #67c6eb 0 1.5px, transparent 3px),
+        radial-gradient(circle at 47% 96%, #70cde8 0 2px, transparent 3px),
+        radial-gradient(circle at 9% 63%, #8bd7ed 0 2px, transparent 3px),
+        radial-gradient(circle at 14% 22%, #b2e9ff 0 1.5px, transparent 3px);
+
+    opacity: 0;
+
+    animation: water-burst var(--bubble-duration)
+        var(--bubble-delay) linear infinite;
+}
+
+/* Kích thước, tốc độ và vị trí từng bong bóng */
+.water-bubble:nth-child(1) {
+    --bubble-size: 58px;
+    --bubble-left: 1%;
+    --bubble-duration: 10s;
+    --bubble-delay: -3s;
+}
+
+.water-bubble:nth-child(2) {
+    --bubble-size: 31px;
+    --bubble-left: 5%;
+    --bubble-duration: 8s;
+    --bubble-delay: -6s;
+    --bubble-top: 20%;
+    --bubble-drift: -22px;
+}
+
+.water-bubble:nth-child(3) {
+    --bubble-size: 77px;
+    --bubble-left: -1%;
+    --bubble-duration: 13s;
+    --bubble-delay: -9s;
+    --bubble-top: 12%;
+}
+
+.water-bubble:nth-child(4) {
+    --bubble-size: 26px;
+    --bubble-left: 13%;
+    --bubble-duration: 7s;
+    --bubble-delay: -2s;
+    --bubble-top: 23%;
+}
+
+.water-bubble:nth-child(5) {
+    --bubble-size: 47px;
+    --bubble-left: 24%;
+    --bubble-duration: 12s;
+    --bubble-delay: -7s;
+    --bubble-top: 30%;
+    --bubble-drift: -25px;
+}
+
+.water-bubble:nth-child(6) {
+    --bubble-size: 23px;
+    --bubble-left: 37%;
+    --bubble-duration: 9s;
+    --bubble-delay: -5s;
+    --bubble-top: 10%;
+}
+
+.water-bubble:nth-child(7) {
+    --bubble-size: 42px;
+    --bubble-left: 50%;
+    --bubble-duration: 11s;
+    --bubble-delay: -3s;
+    --bubble-top: 35%;
+}
+
+.water-bubble:nth-child(8) {
+    --bubble-size: 28px;
+    --bubble-left: 61%;
+    --bubble-duration: 8s;
+    --bubble-delay: -7s;
+    --bubble-top: 28%;
+    --bubble-drift: -20px;
+}
+
+.water-bubble:nth-child(9) {
+    --bubble-size: 55px;
+    --bubble-left: 74%;
+    --bubble-duration: 12s;
+    --bubble-delay: -9s;
+    --bubble-top: 18%;
+}
+
+.water-bubble:nth-child(10) {
+    --bubble-size: 25px;
+    --bubble-left: 84%;
+    --bubble-duration: 8s;
+    --bubble-delay: -4s;
+    --bubble-top: 30%;
+}
+
+.water-bubble:nth-child(11) {
+    --bubble-size: 70px;
+    --bubble-left: 95%;
+    --bubble-duration: 15s;
+    --bubble-delay: -5s;
+    --bubble-top: 9%;
+    --bubble-drift: -22px;
+}
+
+.water-bubble:nth-child(12) {
+    --bubble-size: 34px;
+    --bubble-left: 97%;
+    --bubble-duration: 9s;
+    --bubble-delay: -1s;
+    --bubble-top: 25%;
+    --bubble-drift: -26px;
+}
+
+.water-bubble:nth-child(13) {
+    --bubble-size: 49px;
+    --bubble-left: 92%;
+    --bubble-duration: 11s;
+    --bubble-delay: -8s;
+    --bubble-top: 15%;
+}
+
+.water-bubble:nth-child(14) {
+    --bubble-size: 22px;
+    --bubble-left: 0%;
+    --bubble-duration: 7s;
+    --bubble-delay: -4s;
+    --bubble-top: 3%;
+}
+
+/* Bong bóng bay lên */
+@keyframes water-rise {
+    0% {
+        top: 104%;
+        transform: translateX(0);
+    }
+
+    30% {
+        transform: translateX(var(--bubble-drift));
+    }
+
+    62% {
+        transform: translateX(calc(var(--bubble-drift) * -.55));
+    }
+
+    82%, 100% {
+        top: var(--bubble-top);
+        transform: translateX(0);
+    }
+}
+
+/* Bong bóng phồng nhẹ rồi vỡ */
+@keyframes water-shell {
+    0%, 82% {
+        opacity: .9;
+        transform: scale(1);
+    }
+
+    86% {
+        opacity: 1;
+        transform: scale(1.15);
+    }
+
+    89%, 100% {
+        opacity: 0;
+        transform: scale(1.35);
+    }
+}
+
+/* Hiệu ứng giọt nước tan ra */
+@keyframes water-burst {
+    0%, 85% {
+        opacity: 0;
+        transform: scale(.7);
+    }
+
+    88% {
+        opacity: .9;
+        transform: scale(1.05);
+    }
+
+    96%, 100% {
+        opacity: 0;
+        transform: scale(1.8);
+    }
+}
+
+/* ==============================
+   BANNER THƯƠNG HIỆU
+================================= */
+
+.brand-banner-section {
+    padding-top: 0;
+}
+
+.brand-slider {
+    position: relative;
+    isolation: isolate;
+    width: 100%;
+    aspect-ratio: 16/5;
+    overflow: hidden;
+    border-radius: var(--home-radius);
+    border: 2px solid #b9e5f6;
+    background: linear-gradient(135deg,#f7fcff,#e1f5ff);
+    box-shadow: 0 13px 30px rgba(8,91,147,.15);
+}
+
+.brand-slide {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    visibility: hidden;
+    z-index: 0;
+    transition: opacity .65s ease, visibility .65s ease;
+}
+
+.brand-slide.active {
+    opacity: 1;
+    visibility: visible;
+    z-index: 1;
+}
+
+.brand-slide img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.brand-slide.active img {
+    animation: banner-in 4.8s cubic-bezier(.21,.65,.32,1);
+}
+
+.brand-slide::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+        115deg,
+        transparent 32%,
+        rgba(255,255,255,.20) 48%,
+        transparent 65%
+    );
+    transform: translateX(-110%);
+}
+
+.brand-slide.active::after {
+    animation: banner-sweep 1.45s .30s ease-out;
+}
+
+.brand-arrow {
+    position: absolute;
+    top: 50%;
+    z-index: 3;
+    transform: translateY(-50%);
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid #ffffffaa;
+    border-radius: 50%;
+    background: rgba(255,255,255,.94);
+    color: #075b98;
+    font-size: 19px;
+    cursor: pointer;
+    box-shadow: 0 4px 16px #123a5b38;
+    transition: background .25s, color .25s, box-shadow .25s, scale .25s;
+}
+
+.brand-prev {
+    left: 14px;
+}
+
+.brand-next {
+    right: 14px;
+}
+
+.brand-dots {
+    position: absolute;
+    left: 50%;
+    bottom: 12px;
+    transform: translateX(-50%);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 7px;
+    max-width: calc(100% - 100px);
+    z-index: 3;
+    padding: 7px 10px;
+    border-radius: 20px;
+    background: #153a5688;
+    backdrop-filter: blur(7px);
+}
+
+.brand-dots button {
+    width: 10px;
+    height: 10px;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: #ffffff9c;
+    cursor: pointer;
+    transition:
+        width .35s cubic-bezier(.21,.65,.32,1),
+        background .25s,
+        box-shadow .25s;
+}
+
+.brand-dots button.active {
+    width: 28px;
+    background: #fff;
+    box-shadow: 0 0 9px #a2eaff;
+}
+
+.brand-arrow:active {
+    scale: .93;
+}
+
+.brand-dots button:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 3px;
+}
+
+/* ==============================
+   TIÊU ĐỀ CÁC KHU VỰC
+================================= */
+
+.home-section,
+.promo-section,
+.benefits-section {
+    padding-top: 42px;
+}
+
+.section-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 18px;
+    margin-bottom: 22px;
+}
+
+.section-kicker {
+    color: #076faa;
+    text-transform: uppercase;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .11em;
+    display: block;
+    margin-bottom: 8px;
+}
+
+.section-title {
+    position: relative;
+    color: var(--home-ink);
+    font-size: clamp(25px,2.6vw,36px);
+    line-height: 1.25;
+    letter-spacing: -.035em;
+    margin: 0;
+    padding-bottom: 12px;
+}
+
+.section-title::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 48px;
+    height: 3px;
+    border-radius: 3px;
+    background: linear-gradient(90deg,#087ac4,#14c5ce);
+}
+
+.section-description {
+    color: var(--muted);
+    margin: 9px 0 0;
+    font-size: 14px;
+}
+
+.home-view-all {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #075b98;
+    font-weight: 800;
+    font-size: 13px;
+    padding: 8px 0;
+    white-space: nowrap;
+}
+
+/* ==============================
+   BANNER KHUYẾN MÃI
+================================= */
+
+.promo-section .section-kicker {
+    color: #086aaf;
+    font-weight: 800;
+    letter-spacing: .12em;
+}
+
+.promo-section .section-title::after {
+    width: 70px;
+    height: 4px;
+    background: linear-gradient(90deg,#087ac4,#0bd4ec,#efb73e);
+}
+
+.promo-card {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: minmax(0,1.1fr) minmax(0,1fr);
+    border: 2px solid transparent;
+    border-radius: var(--home-radius);
+
+    background:
+        linear-gradient(
+            120deg,#073459 0%,#065985 45%,#087e9c 100%
+        ) padding-box,
+        linear-gradient(
+            120deg,#0ea5e9,#b1f4ff,#f6ca63,#0ea5e9
+        ) border-box;
+
+    box-shadow: 0 18px 42px #075b9833, 0 2px 9px #0e639a22;
+    transition: box-shadow .3s, transform .3s;
+}
+
+.promo-card::before {
+    content: "";
+    position: absolute;
+    inset: -36% 30% -35% -30%;
+    z-index: -1;
+    background: radial-gradient(
+        ellipse at center,
+        #20d4f263 0%,
+        #06b6d427 35%,
+        transparent 68%
+    );
+    pointer-events: none;
+}
+
+.promo-card.home-reveal::before {
+    animation: promo-glow 6s ease-in-out 3;
+}
+
+.promo-content {
+    position: relative;
+    isolation: isolate;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    padding: clamp(24px,3.3vw,48px);
+    color: #fff;
+}
+
+.promo-content::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    pointer-events: none;
+
+    background:
+        radial-gradient(ellipse at 0% 95%,#14b8a629,transparent 40%),
+        radial-gradient(ellipse at 98% 0%,#80edff34,transparent 36%);
+}
+
+/* Ánh sáng lấp lánh */
+.promo-content::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: 8px;
+    right: 8px;
+    width: 128px;
+    height: 115px;
+    pointer-events: none;
+
+    background:
+        radial-gradient(circle,#fff 0 1.5px,#f9d879ba 2px,transparent 8px)
+            12% 24%/30px 30px no-repeat,
+
+        radial-gradient(circle,#fff 0 2px,#d6f9ffbc 3px,transparent 13px)
+            68% 15%/45px 45px no-repeat,
+
+        radial-gradient(circle,#fff 0 1px,#f5d183aa 2px,transparent 8px)
+            94% 63%/26px 26px no-repeat,
+
+        radial-gradient(circle,#fff 0 2px,#c7faffad 3px,transparent 10px)
+            35% 85%/35px 35px no-repeat;
+
+    opacity: .7;
+}
+
+.promo-card.home-reveal .promo-content::after {
+    animation: promo-sparkle 3.8s ease-in-out 4;
+}
+
+.promo-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid #ffe5a680;
+    border-radius: 999px;
+    background: linear-gradient(110deg,#fff1be,#ffd475,#ffe6a3);
+    color: #623a0b;
+    padding: 7px 13px;
+    font-weight: 800;
+    font-size: 12px;
+    margin-bottom: 17px;
+    box-shadow: 0 3px 14px #edb83b40;
+}
+
+.promo-label::after {
+    content: "";
+    display: block;
+    width: 7px;
+    height: 7px;
+    flex: 0 0 7px;
+    border-radius: 50%;
+    background: #b66b14;
+    box-shadow: 0 0 0 3px #c98e3355;
+}
+
+.promo-card.home-reveal .promo-label::after {
+    animation: promo-indicator 2.4s .6s ease-in-out 5;
+}
+
+.promo-gift {
+    display: inline-block;
+    font-size: 16px;
+    transform-origin: center bottom;
+}
+
+.promo-card.home-reveal .promo-gift {
+    animation: promo-gift 1.8s ease-in-out 3;
+}
+
+.promo-title {
+    max-width: 100%;
+    color: #fff;
+    font-size: clamp(27px,3.1vw,44px);
+    font-weight: 800;
+    line-height: 1.24;
+    letter-spacing: -.04em;
+    margin: 0 0 12px;
+    text-shadow: 0 4px 15px #03283e55;
+    overflow-wrap: anywhere;
+}
+
+.promo-description {
+    color: #d9f4ff;
+    font-size: 15px;
+    line-height: 1.7;
+    white-space: pre-line;
+    margin: 0 0 19px;
+    overflow-wrap: anywhere;
+}
+
+/* Ô khuyến mãi vàng ánh kim */
+.promo-offer {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    width: 100%;
+    border: 1px solid #ffefb2;
+    border-radius: 14px;
+    padding: 17px 20px;
+    color: #59380c;
+    font-size: clamp(17px,1.7vw,24px);
+    font-weight: 800;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+
+    background: linear-gradient(
+        110deg,
+        #fff4c8 0%,
+        #ffdb7a 40%,
+        #f7bd55 76%,
+        #ffe5a0 100%
+    );
+
+    box-shadow:
+        0 7px 24px #f3b94e3f,
+        inset 0 1px 0 #fff8d8;
+}
+
+.promo-offer::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(
+        110deg,
+        transparent 28%,
+        #ffffffa6 49%,
+        transparent 68%
+    );
+    transform: translateX(-120%);
+}
+
+.promo-card.home-reveal .promo-offer::after {
+    animation: promo-sweep 4s .65s ease-in-out 4;
+}
+
+.promo-details {
+    display: grid;
+    gap: 7px;
+    margin: 18px 0 23px;
+    color: #d6effc;
+    font-size: 13px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.promo-details strong {
+    color: #fff;
+    font-weight: 700;
+}
+
+.promo-content .home-button {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border: 1px solid #d8f8ff;
+    border-radius: 12px;
+    background: linear-gradient(110deg,#f1fdff,#b8f3ff,#ebfbff);
+    background-size: 200% 100%;
+    color: #075383;
+    box-shadow: 0 5px 17px #012f4f40;
+    transition: background-position .4s, transform .25s, box-shadow .25s;
+}
+
+.promo-content .home-button::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(
+        115deg,
+        transparent 25%,
+        #ffffffcc 50%,
+        transparent 75%
+    );
+    transform: translateX(-120%);
+}
+
+.promo-card.home-reveal .home-button::after {
+    animation: promo-sweep 5.5s 1.4s ease-in-out 3;
+}
+
+.promo-content .home-button:focus-visible {
+    outline: 3px solid #ffdc79;
+    outline-offset: 4px;
+}
+
+.promo-image {
+    position: relative;
+    min-width: 0;
+    min-height: 290px;
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+
+    background: radial-gradient(
+        ellipse at 70% 15%,
+        #fff,
+        #e1f5ff 65%,
+        #c3e9f9
+    );
+
+    border-left: 1px solid #ffffff38;
+}
+
+.promo-image img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-height: 470px;
+    object-fit: contain;
+    transition: transform .6s ease;
+}
+
+.promo-image::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+        115deg,
+        transparent 30%,
+        #ffffff35 50%,
+        transparent 70%
+    );
+    transform: translateX(-120%);
+}
+
+.promo-card.home-reveal .promo-image::after {
+    animation: banner-sweep 1.4s .5s ease-out;
+}
+
+.promo-placeholder {
+    font-size: 80px;
+}
+
+.promo-card.home-reveal .promo-placeholder {
+    animation: promo-float 3.5s ease-in-out 3;
+}
+
+.promo-card.home-reveal .promo-label {
+    animation: home-in .55s .05s ease both;
+}
+
+.promo-card.home-reveal .promo-title {
+    animation: home-in .55s .12s ease both;
+}
+
+.promo-card.home-reveal .promo-description {
+    animation: home-in .55s .19s ease both;
+}
+
+.promo-card.home-reveal .promo-offer {
+    animation:
+        home-in .55s .26s ease both,
+        promo-offer-glow 2.6s 1s ease-in-out 5;
+}
+
+.promo-card.home-reveal .promo-details {
+    animation: home-in .55s .33s ease both;
+}
+
+.promo-card.home-reveal .home-button {
+    animation: home-in .55s .40s ease both;
+}
+
+/* ==============================
+   DANH SÁCH SẢN PHẨM - 5 CỘT
+================================= */
+
+.product-grid {
+    display: grid;
+    grid-template-columns: repeat(5,minmax(0,1fr));
+    gap: 14px;
+}
+
+.product-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+
+    background: #fff;
+    border: 1px solid #e0edf4;
+    border-radius: 18px;
+
+    box-shadow: 0 5px 16px #164e7810;
+    transition: box-shadow .25s, border-color .25s, transform .25s;
+}
+
+.product-image {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: clamp(145px,13vw,182px);
+    overflow: hidden;
+    background: linear-gradient(140deg,#f2faff,#e4f5fc);
+    color: inherit;
+}
+
+.product-image img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 12px;
+    object-fit: contain;
+    transition: transform .4s ease;
+}
+
+.product-image::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-120%);
+    background: linear-gradient(
+        110deg,
+        transparent 25%,
+        #ffffff70 50%,
+        transparent 72%
+    );
+    pointer-events: none;
+}
+
+.product-placeholder {
+    font-size: 57px;
+}
+
+.product-badge,
+.product-promo-badge {
+    position: absolute;
+    top: 10px;
+    z-index: 2;
+    max-width: calc(50% - 12px);
+    text-align: center;
+    border-radius: 9px;
+    font-size: 10px;
+    font-weight: 800;
+    line-height: 1.35;
+    padding: 6px 8px;
+    box-shadow: 0 2px 8px #143c5215;
+    overflow-wrap: anywhere;
+}
+
+.product-badge {
+    left: 10px;
+    background: #fff;
+    color: #075b98;
+}
+
+.product-promo-badge {
+    right: 10px;
+    background: #ce2752;
+    color: #fff;
+}
+
+.product-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+    padding: 12px;
+}
+
+.product-brand {
+    color: #0876b4;
+    font-weight: 800;
+    font-size: 11px;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+}
+
+.product-name {
+    margin: 5px 0 5px;
+    font-size: 15px;
+    line-height: 1.4;
+    color: var(--home-ink);
+    overflow-wrap: anywhere;
+}
+
+.product-name-link {
+    color: inherit;
+    transition: color .2s;
+}
+
+.product-meta {
+    color: #64778a;
+    font-size: 12px;
+    margin-bottom: 10px;
+    overflow-wrap: anywhere;
+}
+
+.product-bottom {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 10px;
+    border-top: 1px solid #e8eff5;
+}
+
+.product-price-group {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+}
+
+.product-price,
+.product-discount-price {
+    font-size: 18px;
+    font-weight: 800;
+    line-height: 1.4;
+    color: #c83a28;
+    overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
+}
+
+.product-discount-price {
+    color: #c5254d;
+}
+
+.product-original-price {
+    font-size: 12px;
+    line-height: 1.4;
+    text-decoration: line-through;
+    color: #64748b;
+}
+
+.product-saving {
+    font-size: 11px;
+    color: #197445;
+    font-weight: 700;
+}
+
+/* ==============================
+   SỐ LƯỢNG VÀ THÊM GIỎ HÀNG
+================================= */
+
+.home-page .form-them-gio-hang {
+    display: grid;
+    grid-template-columns: minmax(48px,54px) minmax(0,1fr);
+    align-items: stretch;
+    gap: 6px;
+    margin: 0;
+}
+
+.product-quantity {
+    width: 100%;
+    min-width: 0;
+    min-height: 38px;
+    padding: 5px 3px;
+    border: 1px solid #c4dbe9;
+    border-radius: 9px;
+    color: #16435f;
+    background: #f7fcff;
+    text-align: center;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.product-quantity:focus {
+    border-color: #087ac4;
+    background: #fff;
+    outline: 2px solid #8bdbf6;
+    outline-offset: 1px;
+}
+
+.product-quantity:disabled {
+    background: #e8eff5;
+    cursor: not-allowed;
+}
+
+.product-action {
+    border: 0;
+    border-radius: 9px;
+    background: #087ac4;
+    color: #fff;
+    width: 100%;
+    min-width: 0;
+    min-height: 38px;
+    padding: 8px 5px;
+    font-size: 12px;
+    font-weight: 800;
+    font-family: inherit;
+    cursor: pointer;
+    overflow-wrap: anywhere;
+    transition: transform .2s, background .2s, box-shadow .2s;
+}
+
+.product-action:disabled {
+    opacity: .65;
+    cursor: wait;
+}
+
+/* ==============================
+   SẢN PHẨM HẾT HÀNG
+================================= */
+
+.product-card.as-het-hang .product-action:disabled {
+    background: #e2e8f0;
+    color: #516579;
+    cursor: not-allowed;
+}
+
+.product-card.as-het-hang > :not(.as-het-hang-overlay) {
+    opacity: .45;
+    filter: grayscale(75%);
+}
+
+.as-het-hang-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #ffffff33;
+    overflow: hidden;
+    cursor: not-allowed;
+    pointer-events: auto;
+}
+
+.as-het-hang-overlay span {
+    padding: 7px 12px;
+    border: 4px solid #c91622;
+    border-radius: 7px;
+    background: #ffffffd9;
+    color: #c91622;
+    font-size: clamp(20px,2.5vw,32px);
+    font-weight: 900;
+    line-height: 1.2;
+    text-align: center;
+    transform: rotate(-11deg);
+}
+
+.home-empty {
+    grid-column: 1/-1;
+    padding: 30px;
+    text-align: center;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    color: var(--muted);
+}
+
+/* ==============================
+   LỢI ÍCH - GIỚI THIỆU
+================================= */
+
+.benefits {
+    display: grid;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: 18px;
+}
+
+.benefit {
+    min-width: 0;
+    padding: 24px;
+    background: #fff;
+    border: 1px solid #dcecf5;
+    border-radius: 18px;
+    box-shadow: 0 4px 15px #073d6010;
+    transition: transform .25s,box-shadow .25s,border-color .25s;
+}
+
+.benefit-icon {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 13px;
+    background: linear-gradient(135deg,#e5f6ff,#d2eefb);
+    color: #087ac4;
+    font-size: 25px;
+    margin-bottom: 16px;
+    transition: transform .3s;
+}
+
+.benefit h3 {
+    font-size: 19px;
+    color: var(--home-ink);
+    margin: 0 0 9px;
+    line-height: 1.35;
+}
+
+.benefit p {
+    font-size: 14px;
+    line-height: 1.65;
+    color: #597084;
+    margin: 0;
+}
+
+/* ==============================
+   THÔNG BÁO AJAX
+================================= */
+
+.gh-toast {
+    position: fixed;
+    top: 130px;
+    right: 18px;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    max-width: min(380px,calc(100vw - 32px));
+    padding: 14px 17px;
+
+    border: 1px solid #bbf7d0;
+    border-left: 4px solid #16884a;
+    border-radius: 12px;
+
+    background: white;
+    color: #14623a;
+    font-size: 14px;
+    font-weight: 700;
+    box-shadow: 0 10px 32px #0f4c7830;
+
+    visibility: hidden;
+    opacity: 0;
+    transform: translateX(24px);
+    pointer-events: none;
+
+    transition: visibility .25s, opacity .25s, transform .25s;
+}
+
+.gh-toast.hien {
+    visibility: visible;
+    opacity: 1;
+    transform: translateX(0);
+}
+
+.gh-toast.loi {
+    border-color: #fecdd3;
+    border-left-color: #ce2852;
+    color: #ad1539;
+}
+
+/* ==============================
+   HIỆU ỨNG HOVER
+================================= */
+
+.home-reveal {
+    animation:
+        home-reveal .6s var(--reveal-delay,0ms)
+        cubic-bezier(.22,.61,.36,1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+
+    .home-button:hover {
+        transform: translateY(-3px);
+        background-position: 100% 0;
+        box-shadow: 0 9px 24px #074b7b2e;
+    }
+
+    .home-button:hover span,
+    .home-view-all:hover span {
+        transform: translateX(3px);
+    }
+
+    .brand-arrow:hover {
+        background: #075b98;
+        color: white;
+        scale: 1.09;
+        box-shadow: 0 6px 20px #075b9850;
+    }
+
+    .brand-dots button:hover {
+        background: #fff;
+    }
+
+    .promo-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 22px 48px #075b9840;
+    }
+
+    .promo-content .home-button:hover {
+        background-position: 100% 0;
+        box-shadow: 0 7px 24px #79deff54;
+    }
+
+    .promo-card:hover .promo-image img {
+        transform: scale(1.035);
+    }
+
+    .product-card:not(.as-het-hang):hover {
+        transform: translateY(-6px);
+        box-shadow: 0 15px 30px #0b639b23;
+        border-color: #a5d8ef;
+    }
+
+    .product-card:not(.as-het-hang):hover .product-image img {
+        transform: scale(1.065);
+    }
+
+    .product-card:not(.as-het-hang):hover .product-image::after {
+        animation: product-shine .8s ease-out;
+    }
+
+    .product-name-link:hover {
+        color: #087ac4;
+    }
+
+    .product-action:not(:disabled):hover {
+        background: #075b98;
+        box-shadow: 0 6px 14px #087ac433;
+        transform: translateY(-2px);
+    }
+
+    .benefit:hover {
+        transform: translateY(-5px);
+        border-color: #9cd5ec;
+        box-shadow: var(--home-shadow);
+    }
+
+    .benefit:hover .benefit-icon {
+        transform: translateY(-4px) rotate(-6deg);
+    }
+}
+
+/* ==============================
+   CÁC KEYFRAMES ANIMATION
+================================= */
+
+@keyframes home-in {
+    from {
+        opacity: 0;
+        translate: 0 16px;
+    }
+
+    to {
+        opacity: 1;
+        translate: 0;
+    }
+}
+
+@keyframes home-reveal {
+    from {
+        opacity: .35;
+        translate: 0 15px;
+    }
+
+    to {
+        opacity: 1;
+        translate: 0;
+    }
+}
+
+@keyframes banner-in {
+    from {
+        transform: scale(.988);
+    }
+
+    to {
+        transform: scale(1);
+    }
+}
+
+@keyframes banner-sweep {
+    0% {
+        transform: translateX(-110%);
+    }
+
+    100% {
+        transform: translateX(120%);
+    }
+}
+
+@keyframes promo-glow {
+    0%, 100% {
+        transform: translate(0,0) scale(1);
+        opacity: .65;
+    }
+
+    50% {
+        transform: translate(12%,8%) scale(1.14);
+        opacity: 1;
+    }
+}
+
+@keyframes promo-indicator {
+    0%, 100% {
+        background: #b66b14;
+        box-shadow: 0 0 0 3px #c98e3355;
+    }
+
+    50% {
+        background: #ffd36a;
+        box-shadow:
+            0 0 0 6px #f3bb5138,
+            0 0 12px #eaa23180;
+    }
+}
+
+@keyframes promo-offer-glow {
+    0%, 100% {
+        box-shadow:
+            0 7px 24px #f3b94e3f,
+            inset 0 1px 0 #fff8d8;
+        border-color: #ffefb2;
+    }
+
+    50% {
+        box-shadow:
+            0 0 0 3px #f4c86265,
+            0 0 28px #fcd16a8c,
+            inset 0 1px 0 #fff8d8;
+        border-color: #fff9da;
+    }
+}
+
+@keyframes promo-sparkle {
+    0%, 100% {
+        opacity: .55;
+        transform: scale(.93);
+    }
+
+    50% {
+        opacity: .9;
+        transform: scale(1.10);
+    }
+}
+
+@keyframes promo-gift {
+    0%, 100% {
+        transform: translateY(0) rotate(0);
+    }
+
+    30% {
+        transform: translateY(-3px) rotate(-9deg);
+    }
+
+    65% {
+        transform: translateY(-2px) rotate(9deg);
+    }
+}
+
+@keyframes promo-float {
+    0%, 100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-8px);
+    }
+}
+
+@keyframes promo-sweep {
+    0%, 25% {
+        transform: translateX(-120%);
+    }
+
+    55%, 100% {
+        transform: translateX(120%);
+    }
+}
+
+@keyframes product-shine {
+    to {
+        transform: translateX(120%);
+    }
+}
+
+/* ==============================
+   RESPONSIVE - TABLET
+================================= */
+
+@media (max-width: 1020px) {
+
+    .product-grid {
+        grid-template-columns: repeat(3,minmax(0,1fr));
+        gap: 12px;
+    }
+
+    .product-image {
+        height: 180px;
+    }
+
+    .gh-toast {
+        top: 16px;
+    }
+}
+
+/* ==============================
+   RESPONSIVE - MOBILE
+================================= */
+
+@media (max-width: 800px) {
+
+    .home-page {
+        padding-top: 16px;
+    }
+
+    .home-banner-zone {
+        padding-bottom: 18px;
+    }
+
+    .home-section,
+    .promo-section,
+    .benefits-section {
+        padding-top: 40px;
+    }
+
+    .promo-card {
+        grid-template-columns: 1fr;
+    }
+
+    .promo-image {
+        min-height: 180px;
+        border-left: 0;
+        border-top: 1px solid #ffffff38;
+    }
+
+    .promo-image img {
+        max-height: 330px;
+    }
+
+    .product-grid {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+        gap: 12px;
+    }
+
+    .product-image {
+        height: 175px;
+    }
+
+    .benefits {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .benefit {
+        padding: 20px;
+    }
+}
+
+/* ==============================
+   MOBILE MÀN HÌNH NHỎ
+================================= */
+
+@media (max-width: 520px) {
+
+    .home-button {
+        font-size: 13px;
+        padding: 11px 14px;
+    }
+
+    .promo-content {
+        padding: 23px 19px;
+    }
+
+    .promo-offer {
+        font-size: 17px;
+        padding: 14px 15px;
+    }
+
+    .promo-content::after {
+        width: 100px;
+        height: 95px;
+        opacity: .47;
+    }
+
+    .brand-slider {
+        aspect-ratio: 16/6;
+        border-radius: 15px;
+    }
+
+    .brand-arrow {
+        width: 32px;
+        height: 32px;
+        font-size: 15px;
+    }
+
+    .brand-prev {
+        left: 8px;
+    }
+
+    .brand-next {
+        right: 8px;
+    }
+
+    .brand-dots {
+        bottom: 6px;
+        gap: 5px;
+        padding: 4px 7px;
+    }
+
+    .brand-dots button {
+        width: 8px;
+        height: 8px;
+    }
+
+    .brand-dots button.active {
+        width: 20px;
+    }
+
+    .section-header {
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-bottom: 17px;
+    }
+
+    .section-description {
+        font-size: 13px;
+    }
+
+    /* Giảm số lượng bong bóng trên điện thoại */
+    .water-bubble:nth-child(3n) {
+        display: none;
+    }
+
+    .water-bubble {
+        opacity: .75;
+    }
+
+    .home-page .form-them-gio-hang {
+        grid-template-columns: minmax(44px,48px) minmax(0,1fr);
+        gap: 5px;
+    }
+
+    .product-action {
+        font-size: 11px;
+    }
+
+    .product-quantity {
+        font-size: 16px;
+    }
+
+    .product-image {
+        height: 142px;
+    }
+
+    .product-image img {
+        padding: 10px;
+    }
+
+    .product-badge,
+    .product-promo-badge {
+        font-size: 9px;
+        padding: 5px;
+        top: 7px;
+    }
+
+    .product-badge {
+        left: 7px;
+    }
+
+    .product-promo-badge {
+        right: 7px;
+    }
+}
+
+/* Điện thoại màn hình rất nhỏ */
+@media (max-width: 370px) {
+
+    .product-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .product-image {
+        height: 175px;
+    }
+}
+
+/* Hỗ trợ người dùng bật chế độ giảm chuyển động */
+@media (prefers-reduced-motion: reduce) {
+
+    .home-water-bubbles {
+        display: none;
+    }
+
+    .home-page *,
+    .home-page *::before,
+    .home-page *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}

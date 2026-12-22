@@ -19,7 +19,7 @@ class TrangChuController extends Controller
             ->selectRaw('COALESCE(tonkho.so_luong_ton, 0) - COALESCE(tonkho.so_luong_giu, 0) AS ton_kha_dung')
             ->where('sanpham.trang_thai', 1)
             ->orderByDesc('sanpham.id')
-            ->limit(8)
+            ->limit(10)
             ->get();
 
         // Lấy chương trình đang bật và còn hiệu lực.
