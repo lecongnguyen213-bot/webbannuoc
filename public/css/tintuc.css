@@ -1,0 +1,685 @@
+/* Bo cuc chung */
+.tintuc {
+    width: min(1200px, calc(100% - 48px));
+    margin: 24px auto 60px;
+    color: #143b58;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.ttuc-tieude {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding: 26px 30px;
+    margin-bottom: 20px;
+    border: 1px solid #c9e7f4;
+    border-radius: 20px;
+    background:
+        radial-gradient(ellipse at top right, #a8e9fa, transparent 65%),
+        linear-gradient(120deg, #fff, #e9f7ff);
+    box-shadow: 0 8px 25px #087ac412;
+}
+
+/* Hieu ung bong nuoc */
+.ttuc-tieude::before,
+.ttuc-tieude::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    border: 1px solid #ffffffcc;
+    border-radius: 50%;
+    background: radial-gradient(circle at 25% 25%,
+            #ffffffa0,
+            transparent 45%);
+    pointer-events: none;
+    animation: bongtintuc 6s ease-in-out infinite alternate;
+}
+
+.ttuc-tieude::before {
+    width: 190px;
+    height: 190px;
+    top: -70px;
+    right: 6%;
+    box-shadow: 0 0 0 22px #ffffff35,
+        0 0 0 48px #ffffff20;
+}
+
+.ttuc-tieude::after {
+    width: 38px;
+    height: 38px;
+    bottom: 12px;
+    right: 30%;
+    animation-delay: -3s;
+}
+
+.ttuc-tieude h1 {
+    font-size: clamp(24px, 3.4vw, 36px);
+    letter-spacing: -.035em;
+    line-height: 1.35;
+    margin: 0 0 6px;
+    color: #12476b;
+}
+
+.ttuc-tieude p {
+    color: #5b7182;
+    margin: 0;
+    font-size: 13px;
+}
+
+/* Duong dan */
+.ttuc-duongdan {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+    color: #5b7182;
+    font-size: 12px;
+    margin-bottom: 10px;
+}
+
+.ttuc-duongdan a {
+    color: #075b98;
+    font-weight: 700;
+}
+
+.ttuc-duongdan a:hover {
+    text-decoration: underline;
+}
+
+/* Bo loc va tim kiem */
+.ttuc-boloc {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 12px;
+    padding: 16px 18px;
+    border: 1px solid #dbe9f3;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 5px 20px #143b580a;
+}
+
+.ttuc-truong {
+    min-width: 0;
+}
+
+.ttuc-truong label {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+
+.ttuc-truong input,
+.ttuc-truong select {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 10px 12px;
+    border: 1px solid #c9dce9;
+    border-radius: 10px;
+    background: #f8fcff;
+    color: #143b58;
+    font: inherit;
+    transition: border-color .2s,
+        box-shadow .2s,
+        background .2s;
+}
+
+.ttuc-truong input:focus,
+.ttuc-truong select:focus {
+    outline: none;
+    background: #fff;
+    border-color: #087ac4;
+    box-shadow: 0 0 0 4px #087ac426;
+}
+
+/* Nut chuc nang */
+.ttuc-nut {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 10px 18px;
+    border: 0;
+    border-radius: 10px;
+    background: linear-gradient(120deg, #087ac4, #087d9a);
+    color: #fff;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    transition: transform .2s, box-shadow .2s;
+}
+
+.ttuc-nut:hover {
+    color: #fff;
+    transform: translateY(-2px);
+    box-shadow: 0 7px 18px #087ac433;
+}
+
+.ttuc-nut::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: linear-gradient(110deg,
+            transparent 35%,
+            #ffffff40 50%,
+            transparent 65%);
+    transform: translateX(-110%);
+    pointer-events: none;
+}
+
+.ttuc-nut:hover::after {
+    animation: sangtintuc .8s ease-out;
+}
+
+.ttuc-ketqua {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    color: #64748b;
+    margin: 18px 0 12px;
+    font-size: 13px;
+}
+
+.ttuc-ketqua a {
+    color: #075b98;
+    font-weight: 700;
+}
+
+/* Danh sach tin tuc */
+.ttuc-danhsach {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.ttuc-the {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid #dbe9f3;
+    border-radius: 17px;
+    box-shadow: 0 7px 24px #143b580c;
+    animation: hientintuc .45s ease-out both;
+    transition: box-shadow .25s, border-color .25s;
+}
+
+.ttuc-the:nth-child(3n+2) {
+    animation-delay: .07s;
+}
+
+.ttuc-the:nth-child(3n+3) {
+    animation-delay: .14s;
+}
+
+.ttuc-the:hover {
+    border-color: #9fd6ed;
+    box-shadow: 0 12px 28px #087ac423;
+}
+
+/* Anh dai dien */
+.ttuc-anh {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    aspect-ratio: 16/9;
+    overflow: hidden;
+    background: linear-gradient(135deg, #e6f6ff, #cdebf8);
+}
+
+.ttuc-anh img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform .45s ease;
+}
+
+.ttuc-the:hover .ttuc-anh img {
+    transform: scale(1.055);
+}
+
+.ttuc-khonganh {
+    font-size: clamp(36px, 5vw, 58px);
+}
+
+/* Nhan noi bat */
+.ttuc-noibat {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    padding: 5px 10px;
+    border-radius: 20px;
+    border: 1px solid #f9d78b;
+    background: #fff2c8;
+    color: #80500b;
+    font-size: 11px;
+    font-weight: 800;
+    animation: noibattintuc 2.5s ease-in-out 4;
+}
+
+/* Noi dung the bai viet */
+.ttuc-noidungthe {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+    padding: 16px;
+}
+
+.ttuc-thongtin {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    color: #64748b;
+    font-size: 12px;
+}
+
+.ttuc-danhmuc {
+    display: inline-block;
+    max-width: 100%;
+    padding: 4px 9px;
+    border-radius: 18px;
+    background: #e8f5ff;
+    color: #075b98;
+    font-weight: 800;
+}
+
+.ttuc-noidungthe h2 {
+    font-size: 18px;
+    line-height: 1.45;
+    margin: 10px 0 7px;
+}
+
+.ttuc-noidungthe h2 a {
+    color: #143b58;
+}
+
+.ttuc-noidungthe h2 a:hover {
+    color: #087ac4;
+}
+
+.ttuc-noidungthe p {
+    color: #5b7182;
+    font-size: 13px;
+    line-height: 1.7;
+    margin: 0 0 14px;
+}
+
+.ttuc-doctiep {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: 8px;
+    margin-top: auto;
+    color: #075b98;
+    font-weight: 800;
+    font-size: 13px;
+}
+
+.ttuc-doctiep span {
+    display: inline-block;
+    transition: transform .2s;
+}
+
+.ttuc-doctiep:hover span {
+    transform: translateX(5px);
+}
+
+.ttuc-doctiep:hover {
+    color: #087ac4;
+    text-decoration: underline;
+}
+
+/* Khong co bai viet */
+.ttuc-rong {
+    grid-column: 1/-1;
+    padding: 38px 18px;
+    text-align: center;
+    background: #fff;
+    border: 1px solid #dbe9f3;
+    border-radius: 17px;
+}
+
+.ttuc-rong>span {
+    display: block;
+    font-size: 42px;
+}
+
+.ttuc-rong h2 {
+    margin: 8px 0;
+    font-size: 20px;
+}
+
+.ttuc-rong p {
+    color: #5b7182;
+    margin: 0 0 18px;
+}
+
+/* Chi tiet tin tuc */
+.ttuc-duongdanchitiet {
+    margin-bottom: 18px;
+}
+
+.ttuc-chitiet {
+    display: grid;
+    grid-template-columns: minmax(0, 2.35fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 20px;
+}
+
+.ttuc-baiviet,
+.ttuc-lienquan {
+    min-width: 0;
+    background: #fff;
+    border: 1px solid #dbe9f3;
+    border-radius: 20px;
+    box-shadow: 0 7px 24px #143b580c;
+    animation: hientintuc .45s ease-out both;
+}
+
+.ttuc-baiviet {
+    padding: clamp(20px, 3vw, 36px);
+}
+
+.ttuc-daubaiviet {
+    padding-bottom: 16px;
+    border-bottom: 1px solid #e3edf5;
+}
+
+.ttuc-daubaiviet h1 {
+    margin: 12px 0 0;
+    color: #12476b;
+    font-size: clamp(26px, 3.4vw, 38px);
+    line-height: 1.35;
+    letter-spacing: -.03em;
+}
+
+.ttuc-tomtat {
+    margin: 14px 0 0;
+    font-size: clamp(15px, 1.7vw, 18px);
+    line-height: 1.8;
+    color: #52667a;
+    font-weight: 600;
+}
+
+.ttuc-anhbaiviet {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 12px;
+    margin: 22px 0;
+}
+
+.ttuc-noidungbaiviet {
+    margin-top: 20px;
+    white-space: pre-line;
+    line-height: 1.95;
+    font-size: 16px;
+    color: #314b5e;
+}
+
+.ttuc-tacgia {
+    margin: 25px 0 18px;
+    padding: 15px 0 0;
+    border-top: 1px solid #e3edf5;
+    color: #64748b;
+}
+
+.ttuc-tacgia strong {
+    color: #12476b;
+}
+
+.ttuc-quaylai {
+    background: #e8f5ff;
+    color: #075b98;
+}
+
+.ttuc-quaylai:hover {
+    color: #075b98;
+}
+
+/* Tin lien quan */
+.ttuc-lienquan {
+    padding: 18px;
+    animation-delay: .1s;
+}
+
+.ttuc-lienquan h2 {
+    margin: 0 0 8px;
+    padding-bottom: 13px;
+    border-bottom: 1px solid #e3edf5;
+    font-size: 20px;
+    color: #12476b;
+}
+
+.ttuc-tinlienquan {
+    display: grid;
+    grid-template-columns: 82px minmax(0, 1fr);
+    align-items: start;
+    gap: 10px;
+    padding: 14px 0;
+    border-bottom: 1px solid #e3edf5;
+    color: #143b58;
+}
+
+.ttuc-anhnho {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    aspect-ratio: 4/3;
+    overflow: hidden;
+    border-radius: 8px;
+    background: #e5f5ff;
+}
+
+.ttuc-anhnho img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform .3s;
+}
+
+.ttuc-anhnho>span {
+    font-size: 25px;
+}
+
+.ttuc-tinlienquan:hover img {
+    transform: scale(1.07);
+}
+
+.ttuc-thongtinlienquan {
+    min-width: 0;
+}
+
+.ttuc-thongtinlienquan h3 {
+    font-size: 13px;
+    line-height: 1.55;
+    margin: 0 0 5px;
+}
+
+.ttuc-tinlienquan:hover h3 {
+    color: #087ac4;
+}
+
+.ttuc-thongtinlienquan time {
+    color: #64748b;
+    font-size: 11px;
+}
+
+.ttuc-chu-mo {
+    color: #64748b;
+    font-size: 13px;
+}
+
+.ttuc-tatca {
+    margin-top: 14px;
+}
+
+/* Phan trang */
+.ttuc-phantrang {
+    margin-top: 24px;
+}
+
+.ttuc-phantrang .pagination {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.ttuc-phantrang .page-link {
+    display: grid;
+    place-items: center;
+    min-width: 36px;
+    min-height: 36px;
+    padding: 5px 9px;
+    background: #fff;
+    border: 1px solid #dbe9f3;
+    border-radius: 8px;
+    color: #075b98;
+    font-weight: 700;
+}
+
+.ttuc-phantrang .active .page-link {
+    background: #087ac4;
+    color: #fff;
+    border-color: #087ac4;
+}
+
+.ttuc-phantrang .disabled .page-link {
+    background: #eef3f6;
+    color: #64748b;
+}
+
+.ttuc-phantrang a.page-link:hover {
+    background: #e1f3fc;
+}
+
+/* Hieu ung xuat hien */
+@keyframes hientintuc {
+    from {
+        opacity: 0;
+        transform: translateY(9px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Hieu ung bong nuoc */
+@keyframes bongtintuc {
+    from {
+        transform: translate(0, 0);
+    }
+
+    to {
+        transform: translate(-15px, 12px);
+    }
+}
+
+/* Hieu ung anh sang */
+@keyframes sangtintuc {
+    to {
+        transform: translateX(110%);
+    }
+}
+
+/* Hieu ung nhan noi bat */
+@keyframes noibattintuc {
+
+    0%,
+    100% {
+        box-shadow: 0 0 0 0 #ffcc5840;
+    }
+
+    50% {
+        box-shadow: 0 0 0 5px #ffcc5830;
+    }
+}
+
+/* Responsive tablet */
+@media (max-width: 900px) {
+
+    .ttuc-danhsach {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .ttuc-chitiet {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+}
+
+/* Responsive dien thoai */
+@media (max-width: 650px) {
+
+    .tintuc {
+        width: calc(100% - 24px);
+        margin: 16px auto 35px;
+    }
+
+    .ttuc-tieude {
+        padding: 18px 15px;
+        border-radius: 15px;
+    }
+
+    .ttuc-boloc {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 14px;
+    }
+
+    .ttuc-truong input,
+    .ttuc-truong select {
+        font-size: 16px;
+    }
+
+    .ttuc-danhsach {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 14px;
+    }
+
+    .ttuc-the,
+    .ttuc-baiviet,
+    .ttuc-lienquan {
+        border-radius: 15px;
+    }
+
+    .ttuc-baiviet {
+        padding: 17px;
+    }
+
+    .ttuc-noidungbaiviet {
+        font-size: 15px;
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .tintuc *,
+    .tintuc *::before,
+    .tintuc *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+
+}

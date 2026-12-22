@@ -1,0 +1,595 @@
+/* Bo cuc chung */
+.gioithieu {
+    width: min(1200px, calc(100% - 48px));
+    margin: 24px auto 60px;
+    font-size: 14px;
+    color: #143b58;
+    overflow-wrap: anywhere;
+}
+
+/* Banner gioi thieu */
+.gt-dau {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 26px;
+    padding: clamp(22px, 4vw, 42px);
+    border: 1px solid #c9e7f4;
+    border-radius: 24px;
+    background:
+        radial-gradient(ellipse at 95% 10%, #b0effa, transparent 65%),
+        linear-gradient(125deg, #fff, #e4f7ff);
+    box-shadow: 0 10px 36px #087ac414;
+    animation: hiengioithieu .5s ease-out both;
+}
+
+.gt-noidungdau,
+.gt-hinhanh {
+    min-width: 0;
+}
+
+.gt-duongdan {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    color: #5b7182;
+    font-size: 12px;
+    margin-bottom: 14px;
+}
+
+.gt-duongdan a {
+    color: #075b98;
+    font-weight: 700;
+}
+
+.gt-duongdan a:hover {
+    text-decoration: underline;
+}
+
+.gt-noidungdau h1 {
+    margin: 0 0 13px;
+    color: #12476b;
+    font-size: clamp(27px, 4vw, 46px);
+    line-height: 1.25;
+    letter-spacing: -.035em;
+}
+
+.gt-mota {
+    margin: 0 0 20px;
+    color: #466478;
+    font-size: clamp(14px, 1.6vw, 17px);
+    line-height: 1.8;
+    white-space: pre-line;
+}
+
+/* Nut dieu huong */
+.gt-thaotac {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.gt-nut {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 10px 17px;
+    background: linear-gradient(120deg, #087ac4, #087d9a);
+    border: 1px solid transparent;
+    border-radius: 11px;
+    color: #fff;
+    font-weight: 800;
+    text-align: center;
+    text-decoration: none;
+    transition: transform .2s, box-shadow .2s;
+}
+
+.gt-nut:hover {
+    color: #fff;
+    transform: translateY(-2px);
+    box-shadow: 0 7px 18px #087ac433;
+}
+
+.gt-nut:not(.gt-nutvien)::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: linear-gradient(110deg,
+            transparent 35%,
+            #ffffff40 50%,
+            transparent 65%);
+    transform: translateX(-110%);
+    animation: sanggioithieu 4s ease-in-out 3;
+    pointer-events: none;
+}
+
+.gt-nutvien {
+    background: #fff;
+    color: #075b98;
+    border-color: #acd9ed;
+}
+
+.gt-nutvien:hover {
+    color: #075b98;
+}
+
+/* Hinh anh thuong hieu */
+.gt-hinhanh {
+    display: grid;
+    place-items: center;
+    padding: 14px;
+    min-height: 240px;
+    border: 1px solid #c9e7f4;
+    border-radius: 20px;
+    background: #ffffffc9;
+    box-shadow: 0 10px 26px #087ac417;
+}
+
+.gt-banner {
+    display: block;
+    width: 100%;
+    max-height: 310px;
+    height: auto;
+    object-fit: contain;
+    border-radius: 12px;
+}
+
+.gt-logo {
+    display: block;
+    width: min(100%, 200px);
+    max-height: 220px;
+    object-fit: contain;
+}
+
+.gt-giotnuoc {
+    font-size: 86px;
+    animation: logoquay 4s ease-in-out infinite;
+}
+
+/* Hieu ung bong nuoc */
+.gt-bongnuoc {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    z-index: -1;
+    pointer-events: none;
+}
+
+.gt-bongnuoc span {
+    position: absolute;
+    bottom: -70px;
+    left: var(--trai);
+    width: var(--kichthuoc);
+    height: var(--kichthuoc);
+    border: 1px solid #ffffffd0;
+    border-radius: 50%;
+    box-shadow: inset 0 0 9px #fff;
+    background: radial-gradient(circle at 28% 22%,
+            #fff,
+            transparent 32%);
+    animation: bonggioithieu 10s linear var(--tre) infinite;
+}
+
+.gt-bongnuoc span:nth-child(1) {
+    --trai: 12%;
+    --kichthuoc: 26px;
+    --tre: -1s;
+}
+
+.gt-bongnuoc span:nth-child(2) {
+    --trai: 37%;
+    --kichthuoc: 42px;
+    --tre: -5s;
+}
+
+.gt-bongnuoc span:nth-child(3) {
+    --trai: 65%;
+    --kichthuoc: 22px;
+    --tre: -3s;
+}
+
+.gt-bongnuoc span:nth-child(4) {
+    --trai: 88%;
+    --kichthuoc: 60px;
+    --tre: -8s;
+}
+
+/* Cac phan noi dung */
+.gt-phan {
+    margin-top: 28px;
+}
+
+.gt-phan h2 {
+    color: #12476b;
+    font-size: clamp(22px, 2.6vw, 29px);
+    line-height: 1.35;
+    margin: 0 0 15px;
+    letter-spacing: -.025em;
+}
+
+/* Dich vu */
+.gt-luoi {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.gt-the {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 20px;
+    border: 1px solid #dbe9f3;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 7px 24px #143b580c;
+    animation: hiengioithieu .5s ease-out both;
+    transition: border-color .25s, box-shadow .25s;
+}
+
+.gt-the:nth-child(2) {
+    animation-delay: .08s;
+}
+
+.gt-the:nth-child(3) {
+    animation-delay: .16s;
+}
+
+.gt-the:hover {
+    border-color: #9fd6ed;
+    box-shadow: 0 12px 28px #087ac422;
+}
+
+.gt-bieutuong {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    margin-bottom: 12px;
+    border-radius: 13px;
+    background: #e8f5ff;
+    font-size: 23px;
+    transition: transform .25s;
+}
+
+.gt-the:hover .gt-bieutuong {
+    transform: translateY(-3px) scale(1.06);
+}
+
+.gt-the h3,
+.gt-loiich h3 {
+    margin: 0 0 7px;
+    line-height: 1.4;
+    color: #12476b;
+    font-size: 17px;
+}
+
+.gt-the p,
+.gt-loiich p {
+    margin: 0 0 13px;
+    color: #5b7182;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.gt-the a {
+    margin-top: auto;
+    align-self: flex-start;
+    color: #075b98;
+    font-weight: 700;
+    font-size: 13px;
+}
+
+.gt-the a:hover {
+    text-decoration: underline;
+}
+
+/* Cam ket */
+.gt-camket {
+    display: grid;
+    gap: 16px;
+    padding: 20px;
+    border: 1px solid #dbe9f3;
+    border-radius: 20px;
+    background: #fff;
+}
+
+.gt-anhcamket {
+    padding: 12px;
+    background: #f5faff;
+    border: 1px solid #e3edf5;
+    border-radius: 12px;
+}
+
+.gt-anhcamket img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 230px;
+    object-fit: contain;
+}
+
+.gt-luoicamket {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.gt-loiich {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 13px;
+    background: #f4fafc;
+    border-radius: 11px;
+}
+
+.gt-loiich>span {
+    display: grid;
+    place-items: center;
+    flex: 0 0 27px;
+    width: 27px;
+    height: 27px;
+    border-radius: 50%;
+    background: #d9f4e7;
+    color: #176b37;
+    font-weight: 800;
+}
+
+.gt-loiich>div {
+    min-width: 0;
+}
+
+.gt-loiich p {
+    margin: 0;
+}
+
+.gt-loiich h3 {
+    font-size: 15px;
+}
+
+/* Lien he */
+.gt-lienhe {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    align-items: center;
+    gap: 24px;
+    padding: 24px;
+    border: 1px solid #c9e7f4;
+    border-radius: 20px;
+    background: linear-gradient(125deg, #e6f7ff, #fff);
+    scroll-margin-top: 16px;
+}
+
+.gt-lienhe>div {
+    min-width: 0;
+}
+
+.gt-lienhe h2 {
+    margin-bottom: 9px;
+}
+
+.gt-lienhe p {
+    margin: 0 0 12px;
+    color: #5b7182;
+    line-height: 1.75;
+}
+
+.gt-xahoi {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.gt-xahoi a {
+    padding: 7px 12px;
+    border: 1px solid #acd9ed;
+    border-radius: 9px;
+    color: #075b98;
+    background: #fff;
+    font-weight: 700;
+    font-size: 13px;
+}
+
+.gt-xahoi a:hover {
+    background: #e8f5ff;
+}
+
+.gt-thongtin {
+    background: #fff;
+    border: 1px solid #dbe9f3;
+    border-radius: 14px;
+    padding: 15px;
+}
+
+.gt-hanglienhe {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 11px 0;
+}
+
+.gt-hanglienhe+.gt-hanglienhe {
+    border-top: 1px solid #e3edf5;
+}
+
+.gt-hanglienhe>span {
+    flex: 0 0 36px;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
+    background: #e8f5ff;
+    color: #075b98;
+    font-size: 19px;
+}
+
+.gt-hanglienhe>div {
+    min-width: 0;
+}
+
+.gt-hanglienhe small {
+    display: block;
+    color: #64748b;
+    font-size: 12px;
+}
+
+.gt-hanglienhe a,
+.gt-hanglienhe strong {
+    color: #12476b;
+    font-weight: 700;
+}
+
+.gt-hanglienhe a:hover {
+    color: #087ac4;
+    text-decoration: underline;
+}
+
+/* Hieu ung */
+@keyframes hiengioithieu {
+
+    from {
+        opacity: 0;
+        transform: translateY(9px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+}
+
+@keyframes sanggioithieu {
+
+    0%,
+    65% {
+        transform: translateX(-110%);
+    }
+
+    95%,
+    100% {
+        transform: translateX(110%);
+    }
+
+}
+
+@keyframes logoquay {
+
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-8px);
+    }
+
+}
+
+@keyframes bonggioithieu {
+
+    0% {
+        bottom: -70px;
+        opacity: 0;
+        transform: scale(.7);
+    }
+
+    15% {
+        opacity: .85;
+    }
+
+    78% {
+        opacity: .7;
+    }
+
+    100% {
+        bottom: 112%;
+        opacity: 0;
+        transform: scale(1.15) translateX(15px);
+    }
+
+}
+
+/* Responsive tablet */
+@media (max-width: 900px) {
+
+    .gt-dau,
+    .gt-lienhe {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .gt-luoi,
+    .gt-luoicamket {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .gt-hinhanh {
+        min-height: 180px;
+    }
+
+}
+
+/* Responsive dien thoai */
+@media (max-width: 560px) {
+
+    .gioithieu {
+        width: calc(100% - 24px);
+        margin: 16px auto 35px;
+    }
+
+    .gt-dau,
+    .gt-lienhe,
+    .gt-camket,
+    .gt-the {
+        padding: 16px;
+        border-radius: 15px;
+    }
+
+    .gt-dau {
+        gap: 18px;
+    }
+
+    .gt-luoi,
+    .gt-luoicamket {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+    }
+
+    .gt-hinhanh {
+        padding: 10px;
+        min-height: 120px;
+    }
+
+    .gt-banner {
+        max-height: 230px;
+    }
+
+    .gt-thaotac .gt-nut {
+        flex: 1 1 140px;
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .gioithieu *,
+    .gioithieu *::before,
+    .gioithieu *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+
+}

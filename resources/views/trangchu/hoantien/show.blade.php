@@ -1,9 +1,13 @@
-
 @extends('layouts.trangchu')
 
 @section('title', 'Chi tiết đơn hàng - Lê Gia Phát Water')
 
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('css/donhang.css') }}">
+@endpush
+
 @section('content')
+
 @php
     $tenTrangThai = [
         'cho_xac_nhan' => 'Chờ xác nhận',
@@ -20,217 +24,402 @@
     ], true);
 
     $coTheTra = $donHang->trang_thai === 'da_giao';
+
+    // Chi dung de hien thi tien trinh
+    $cacBuoc = array_slice($tenTrangThai, 0, 5, true);
+
+    $buocHienTai = array_search(
+        $donHang->trang_thai,
+        array_keys($cacBuoc),
+        true
+    );
 @endphp
 
-<div style="max-width:1000px;margin:35px auto;padding:0 16px;">
+<div class="donhang">
 
-    <a href="{{ route('khach-hang.don-hang.index') }}">
-        ← Quay lại lịch sử đơn hàng
-    </a>
+    {{-- Tieu de --}}
+    <header class="dh-tieude">
 
-@if(session('success'))
-    <div style="background:#e8f7ed;color:#176b37;
-                padding:14px;border-radius:8px;margin-bottom:16px;">
-        {{ session('success') }}
-    </div>
-@endif
+        <div>
+            <nav class="dh-duongdan" aria-label="Đường dẫn">
 
-@if(session('error'))
-    <div style="background:#fff0f0;color:#b42318;
-                padding:14px;border-radius:8px;margin-bottom:16px;">
-        {{ session('error') }}
-    </div>
-@endif
+                <a href="{{ route('khach-hang.don-hang.index') }}">
+                    ← Đơn hàng của tôi
+                </a>
 
-    <h1 style="margin:20px 0;">
-        Chi tiết đơn {{ $donHang->ma_don_hang }}
-    </h1>
+            </nav>
 
-    <div style="background:white;padding:24px;border-radius:14px;
-                border:1px solid #e4edf5;margin-bottom:20px;">
+            <h1>
+                Chi tiết đơn {{ $donHang->ma_don_hang }}
+            </h1>
 
-        <h3>Thông tin đơn hàng</h3>
+            <p>
+                Ngày đặt:
+                {{ \Carbon\Carbon::parse($donHang->ngay_dat)->format('d/m/Y H:i') }}
+            </p>
+        </div>
 
-        <p>
-            <strong>Trạng thái:</strong>
+        <span class="dh-trangthai {{ $donHang->trang_thai }}">
             {{ $tenTrangThai[$donHang->trang_thai] ?? $donHang->trang_thai }}
-        </p>
+        </span>
 
-        <p>
-            <strong>Ngày đặt:</strong>
-            {{ \Carbon\Carbon::parse($donHang->ngay_dat)->format('d/m/Y H:i') }}
-        </p>
+    </header>
 
-        <p><strong>Người nhận:</strong> {{ $donHang->ten_nguoi_nhan }}</p>
-        <p><strong>Số điện thoại:</strong> {{ $donHang->so_dien_thoai_nhan }}</p>
-        <p><strong>Địa chỉ:</strong> {{ $donHang->dia_chi_giao }}</p>
-
-        <p>
-            <strong>Phương thức thanh toán:</strong>
-            {{ $donHang->phuong_thuc_thanh_toan === 'cod'
-                ? 'Thanh toán khi nhận hàng'
-                : 'Chuyển khoản ngân hàng' }}
-        </p>
-
-        <p>
-            <strong>Trạng thái thanh toán:</strong>
-            @switch($donHang->trang_thai_thanh_toan)
-                @case('da_thanh_toan')
-                    Đã thanh toán
-                    @break
-                @case('hoan_tien')
-                    Đã hoàn tiền
-                    @break
-                @default
-                    Chưa thanh toán
-            @endswitch
-        </p>
-
-        @if($donHang->ghi_chu)
-            <p><strong>Ghi chú:</strong> {{ $donHang->ghi_chu }}</p>
-        @endif
-    </div>
-
-    <div style="background:white;padding:24px;border-radius:14px;
-                border:1px solid #e4edf5;margin-bottom:20px;">
-
-        <h3>Sản phẩm đã đặt</h3>
-
-        <div style="overflow-x:auto;">
-            <table style="width:100%;border-collapse:collapse;">
-                <thead>
-                    <tr style="border-bottom:1px solid #e4edf5;">
-                        <th style="padding:12px;text-align:left;">Sản phẩm</th>
-                        <th style="padding:12px;text-align:center;">Số lượng</th>
-                        <th style="padding:12px;text-align:right;">Đơn giá</th>
-                        <th style="padding:12px;text-align:right;">Thành tiền</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach($chiTiet as $ct)
-                        <tr style="border-bottom:1px solid #edf2f7;">
-                            <td style="padding:12px;">
-                                {{ $ct->ten_san_pham }}
-                                @if($ct->la_qua_tang)
-                                    <span style="color:#16803c;">(Quà tặng)</span>
-                                @endif
-                            </td>
-                            <td style="padding:12px;text-align:center;">
-                                {{ $ct->so_luong }}
-                            </td>
-                            <td style="padding:12px;text-align:right;">
-                                {{ number_format($ct->don_gia, 0, ',', '.') }}đ
-                            </td>
-                            <td style="padding:12px;text-align:right;">
-                                {{ number_format($ct->thanh_tien, 0, ',', '.') }}đ
-                            </td>
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
+    {{-- Thong bao --}}
+    @if(session('success'))
+        <div class="dh-thongbao dh-thanhcong" role="status">
+            {{ session('success') }}
         </div>
-
-        <div style="margin-top:22px;text-align:right;">
-            <p>
-                Tiền hàng:
-                {{ number_format($donHang->tong_tien_hang, 0, ',', '.') }}đ
-            </p>
-            <p>
-                Giảm giá:
-                -{{ number_format($donHang->so_tien_giam, 0, ',', '.') }}đ
-            </p>
-            <p>
-                Phí giao hàng:
-                {{ number_format($donHang->phi_giao_hang, 0, ',', '.') }}đ
-            </p>
-            <p>
-                Tiền cọc vỏ dự kiến:
-                {{ number_format($donHang->tien_coc_vo_du_kien, 0, ',', '.') }}đ
-            </p>
-            <h2 style="color:#087ac4;">
-                Tổng thanh toán:
-                {{ number_format($donHang->tong_tien, 0, ',', '.') }}đ
-            </h2>
-        </div>
-    </div>
-
-    <div style="background:white;padding:24px;border-radius:14px;
-                border:1px solid #e4edf5;">
-
-        <h3>Hỗ trợ đơn hàng</h3>
-
-        
-@if($coTheHuy)
-    <p>
-        Bạn có thể hủy đơn trước khi cửa hàng bắt đầu chuẩn bị.
-    </p>
-
-    <form
-        action="{{ route('khach-hang.don-hang.huy', $donHang->id) }}"
-        method="POST"
-        onsubmit="return confirm('Bạn có chắc chắn muốn hủy đơn hàng này?');"
-    >
-        @csrf
-
-        <button
-            type="submit"
-            style="background:#dc3545;color:white;border:0;
-                   border-radius:8px;padding:12px 20px;
-                   cursor:pointer;font-weight:600;"
-        >
-            Hủy đơn hàng
-        </button>
-    </form>
-        
-
-@elseif($coTheTra)
-    @if($yeuCauTraHang)
-        @php
-            $tenTrangThaiTraHang = [
-                'cho_duyet' => 'Chờ cửa hàng duyệt',
-                'da_duyet' => 'Đã duyệt',
-                'tu_choi' => 'Đã từ chối',
-                'cho_nhan_hang' => 'Chờ nhận hàng trả',
-                'cho_hoan_tien' => 'Chờ hoàn tiền',
-                'da_hoan_tien' => 'Đã hoàn tiền',
-            ];
-        @endphp
-
-        <p>
-            <strong>Yêu cầu trả hàng:</strong>
-            {{ $tenTrangThaiTraHang[$yeuCauTraHang->trang_thai]
-                ?? $yeuCauTraHang->trang_thai }}
-        </p>
-
-        <p>
-            <strong>Số tiền đề nghị:</strong>
-            {{ number_format($yeuCauTraHang->so_tien_de_nghi, 0, ',', '.') }}đ
-        </p>
-
-        @if($yeuCauTraHang->ly_do_tu_choi)
-            <p>
-                <strong>Lý do từ chối:</strong>
-                {{ $yeuCauTraHang->ly_do_tu_choi }}
-            </p>
-        @endif
-    @else
-        <p>
-            Đơn hàng đã giao. Bạn có thể gửi yêu cầu trả hàng
-            kèm lý do và minh chứng.
-        </p>
-
-        <a href="{{ route('khach-hang.don-hang.tra-hang.create', $donHang->id) }}"
-           style="display:inline-block;background:#087ac4;color:white;
-                  padding:12px 20px;border-radius:8px;
-                  text-decoration:none;font-weight:600;">
-            Yêu cầu trả hàng
-        </a>
     @endif
 
+    @if(session('error'))
+        <div class="dh-thongbao dh-loi" role="alert">
+            {{ session('error') }}
+        </div>
+    @endif
 
-        @else
-            <p>Đơn hàng hiện không đủ điều kiện hủy hoặc trả hàng.</p>
-        @endif
+    {{-- Thanh tien trinh --}}
+    @if($buocHienTai !== false)
+
+        <section class="dh-khung dh-tientrinh">
+
+            <h2>Tiến trình đơn hàng</h2>
+
+            <ol class="dh-cacbuoc">
+
+                @foreach($cacBuoc as $ma => $ten)
+
+                    <li
+                        @class([
+                            'dh-buoc',
+                            'dh-xong' => $loop->index < $buocHienTai || $coTheTra,
+                            'dh-hientai' => $loop->index === $buocHienTai
+                        ])
+                        @if($loop->index === $buocHienTai)
+                            aria-current="step"
+                        @endif
+                    >
+
+                        <span class="dh-vongtron" aria-hidden="true">
+
+                            {{ $loop->index < $buocHienTai || $coTheTra
+                                ? '✓'
+                                : $loop->iteration }}
+
+                        </span>
+
+                        <strong>{{ $ten }}</strong>
+
+                    </li>
+
+                @endforeach
+
+            </ol>
+
+        </section>
+
+    @elseif($donHang->trang_thai === 'da_huy')
+
+        <div class="dh-thongbao dh-loi">
+            Đơn hàng đã bị hủy.
+        </div>
+
+    @endif
+
+    <div class="dh-chitiet">
+
+        {{-- Cot trai: San pham va tong tien --}}
+        <div>
+
+            <section class="dh-khung">
+
+                <h2>Sản phẩm đã đặt</h2>
+
+                <div class="dh-bangcuon">
+
+                    <table class="dh-bang">
+
+                        <thead>
+                            <tr>
+                                <th>Sản phẩm</th>
+                                <th>Số lượng</th>
+                                <th>Đơn giá</th>
+                                <th>Thành tiền</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            @foreach($chiTiet as $ct)
+
+                                <tr>
+
+                                    <td>
+                                        {{ $ct->ten_san_pham }}
+
+                                        @if($ct->la_qua_tang)
+                                            <span class="dh-quatang">
+                                                🎁 Quà tặng
+                                            </span>
+                                        @endif
+                                    </td>
+
+                                    <td>
+                                        {{ $ct->so_luong }}
+                                    </td>
+
+                                    <td>
+                                        {{ number_format($ct->don_gia, 0, ',', '.') }}đ
+                                    </td>
+
+                                    <td>
+                                        {{ number_format($ct->thanh_tien, 0, ',', '.') }}đ
+                                    </td>
+
+                                </tr>
+
+                            @endforeach
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                {{-- Tong ket chi phi --}}
+                <div class="dh-tongket">
+
+                    <div class="dh-hang">
+                        <span>Tiền hàng</span>
+
+                        <strong>
+                            {{ number_format($donHang->tong_tien_hang, 0, ',', '.') }}đ
+                        </strong>
+                    </div>
+
+                    <div class="dh-hang">
+                        <span>Giảm giá</span>
+
+                        <strong class="dh-giamgia">
+                            -{{ number_format($donHang->so_tien_giam, 0, ',', '.') }}đ
+                        </strong>
+                    </div>
+
+                    <div class="dh-hang">
+                        <span>Phí giao hàng</span>
+
+                        <strong>
+                            {{ number_format($donHang->phi_giao_hang, 0, ',', '.') }}đ
+                        </strong>
+                    </div>
+
+                    <div class="dh-hang">
+                        <span>Tiền cọc vỏ dự kiến</span>
+
+                        <strong>
+                            {{ number_format($donHang->tien_coc_vo_du_kien, 0, ',', '.') }}đ
+                        </strong>
+                    </div>
+
+                    <div class="dh-tongtien">
+
+                        <strong>Tổng thanh toán</strong>
+
+                        <strong class="dh-tien">
+                            {{ number_format($donHang->tong_tien, 0, ',', '.') }}đ
+                        </strong>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+        </div>
+
+        {{-- Cot phai: Thong tin don hang --}}
+        <div>
+
+            <section class="dh-khung">
+
+                <h2>Thông tin đơn hàng</h2>
+
+                <div class="dh-hang">
+                    <span>Người nhận</span>
+
+                    <strong>
+                        {{ $donHang->ten_nguoi_nhan }}
+                    </strong>
+                </div>
+
+                <div class="dh-hang">
+                    <span>Số điện thoại</span>
+
+                    <strong>
+                        {{ $donHang->so_dien_thoai_nhan }}
+                    </strong>
+                </div>
+
+                <div class="dh-hang">
+                    <span>Địa chỉ</span>
+
+                    <strong>
+                        {{ $donHang->dia_chi_giao }}
+                    </strong>
+                </div>
+
+                <div class="dh-hang">
+                    <span>Phương thức thanh toán</span>
+
+                    <strong>
+                        {{ $donHang->phuong_thuc_thanh_toan === 'cod'
+                            ? 'Thanh toán khi nhận hàng'
+                            : 'Chuyển khoản ngân hàng' }}
+                    </strong>
+                </div>
+
+                <div class="dh-hang">
+                    <span>Trạng thái thanh toán</span>
+
+                    <strong class="dh-trangthai {{ $donHang->trang_thai_thanh_toan }}">
+
+                        @switch($donHang->trang_thai_thanh_toan)
+
+                            @case('da_thanh_toan')
+                                Đã thanh toán
+                                @break
+
+                            @case('hoan_tien')
+                                Đã hoàn tiền
+                                @break
+
+                            @default
+                                Chưa thanh toán
+
+                        @endswitch
+
+                    </strong>
+                </div>
+
+                @if($donHang->ghi_chu)
+
+                    <div class="dh-hang">
+                        <span>Ghi chú</span>
+
+                        <strong>
+                            {{ $donHang->ghi_chu }}
+                        </strong>
+                    </div>
+
+                @endif
+
+            </section>
+
+            {{-- Ho tro don hang --}}
+            <section class="dh-khung">
+
+                <h2>Hỗ trợ đơn hàng</h2>
+
+                @if($coTheHuy)
+
+                    <p>
+                        Bạn có thể hủy đơn trước khi cửa hàng
+                        bắt đầu chuẩn bị.
+                    </p>
+
+                    <form
+                        action="{{ route('khach-hang.don-hang.huy', $donHang->id) }}"
+                        method="POST"
+                        onsubmit="return confirm('Bạn có chắc chắn muốn hủy đơn hàng này?');"
+                    >
+
+                        @csrf
+
+                        <button type="submit" class="dh-nut dh-nuthuy">
+                            Hủy đơn hàng
+                        </button>
+
+                    </form>
+
+                @elseif($coTheTra)
+
+                    @if($yeuCauTraHang)
+
+                        @php
+                            $tenTrangThaiTraHang = [
+                                'cho_duyet' => 'Chờ cửa hàng duyệt',
+                                'da_duyet' => 'Đã duyệt',
+                                'tu_choi' => 'Đã từ chối',
+                                'cho_nhan_hang' => 'Chờ nhận hàng trả',
+                                'cho_hoan_tien' => 'Chờ hoàn tiền',
+                                'da_hoan_tien' => 'Đã hoàn tiền',
+                            ];
+                        @endphp
+
+                        <div class="dh-hang">
+
+                            <span>Yêu cầu trả hàng</span>
+
+                            <strong class="dh-trangthai {{ $yeuCauTraHang->trang_thai }}">
+
+                                {{ $tenTrangThaiTraHang[$yeuCauTraHang->trang_thai]
+                                    ?? $yeuCauTraHang->trang_thai }}
+
+                            </strong>
+
+                        </div>
+
+                        <div class="dh-hang">
+
+                            <span>Số tiền đề nghị</span>
+
+                            <strong>
+                                {{ number_format($yeuCauTraHang->so_tien_de_nghi, 0, ',', '.') }}đ
+                            </strong>
+
+                        </div>
+
+                        @if($yeuCauTraHang->ly_do_tu_choi)
+
+                            <div class="dh-thongbao dh-loi">
+
+                                <strong>Lý do từ chối:</strong>
+
+                                {{ $yeuCauTraHang->ly_do_tu_choi }}
+
+                            </div>
+
+                        @endif
+
+                    @else
+
+                        <p>
+                            Đơn hàng đã giao. Bạn có thể gửi yêu cầu
+                            trả hàng kèm lý do và minh chứng.
+                        </p>
+
+                        <a
+                            href="{{ route('khach-hang.don-hang.tra-hang.create', $donHang->id) }}"
+                            class="dh-nut"
+                        >
+                            Yêu cầu trả hàng
+                        </a>
+
+                    @endif
+
+                @else
+
+                    <p>
+                        Đơn hàng hiện không đủ điều kiện hủy hoặc trả hàng.
+                    </p>
+
+                @endif
+
+            </section>
+
+        </div>
+
     </div>
+
 </div>
 @endsection

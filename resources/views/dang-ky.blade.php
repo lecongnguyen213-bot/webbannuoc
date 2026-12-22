@@ -1,200 +1,212 @@
-<!DOCTYPE html>
-<html lang="vi">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Đăng ký tài khoản - Cửa hàng nước uống</title>
-    <style>
-        * {
-            box-sizing: border-box;
-        }
+@extends('layouts.xacthuc')
 
-        body {
-            margin: 0;
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            background: #eef5fb;
-            font-family: Arial, sans-serif;
-            padding: 20px 0;
-        }
+@section('title', 'Đăng ký tài khoản - Lê Gia Phát Water')
 
-        .hop-dang-ky {
-            width: 100%;
-            max-width: 440px;
-            margin: 20px;
-            padding: 35px;
-            background: #ffffff;
-            border-radius: 14px;
-            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
-        }
+@section('content')
 
-        h1 {
-            text-align: center;
-            color: #0874b9;
-            font-size: 26px;
-            margin: 0 0 8px;
-        }
+    {{-- Tieu de --}}
+    <div class="xt-dautrang">
 
-        .mo-ta {
-            text-align: center;
-            color: #666;
-            margin: 0 0 26px;
-        }
-
-        label {
-            display: block;
-            margin-bottom: 6px;
-            font-weight: bold;
-            color: #333;
-            font-size: 14px;
-        }
-
-        input {
-            width: 100%;
-            padding: 11px 12px;
-            margin-bottom: 16px;
-            border: 1px solid #ccc;
-            border-radius: 7px;
-            font-size: 15px;
-        }
-
-        input:focus {
-            outline: none;
-            border-color: #0874b9;
-        }
-
-        button {
-            width: 100%;
-            padding: 13px;
-            margin-top: 6px;
-            background: #0874b9;
-            border: none;
-            border-radius: 7px;
-            color: #ffffff;
-            font-size: 16px;
-            font-weight: bold;
-            cursor: pointer;
-        }
-
-        button:hover {
-            background: #055c94;
-        }
-
-        .thong-bao-loi {
-            padding: 12px;
-            margin-bottom: 18px;
-            background: #fff0f0;
-            color: #b42318;
-            border-radius: 7px;
-            font-size: 14px;
-        }
-
-        .lien-ket {
-            margin-top: 20px;
-            text-align: center;
-            font-size: 14px;
-            line-height: 1.8;
-        }
-
-        .lien-ket a {
-            color: #0874b9;
-            text-decoration: none;
-            font-weight: bold;
-        }
-
-        .lien-ket a:hover {
-            text-decoration: underline;
-        }
-    </style>
-</head>
-<body>
-    <main class="hop-dang-ky">
         <h1>Đăng ký tài khoản</h1>
-        <p class="mo-ta">Hệ thống bán nước uống trực tuyến</p>
 
-        @if ($errors->any())
-            <div class="thong-bao-loi">
-                @foreach ($errors->all() as $loi)
-                    <div>{{ $loi }}</div>
-                @endforeach
-            </div>
-        @endif
+        <p>Điền thông tin để tạo tài khoản mua hàng.</p>
 
-        <form method="POST" action="{{ route('xu-ly-dang-ky') }}">
-            @csrf
+    </div>
 
-            <label for="name">Họ và tên</label>
-            <input
-                type="text"
-                id="name"
-                name="name"
-                value="{{ old('name') }}"
-                placeholder="Nhập họ và tên"
-                autocomplete="name"
-                required
-                autofocus
-            >
+    {{-- Thong bao loi --}}
+    @if ($errors->any())
 
-            <label for="email">Email</label>
-            <input
-                type="email"
-                id="email"
-                name="email"
-                value="{{ old('email') }}"
-                placeholder="Nhập email"
-                autocomplete="email"
-                required
-            >
+        <div class="xt-thongbao xt-loi" role="alert">
 
-            <label for="so_dien_thoai">Số điện thoại</label>
-            <input
-                type="text"
-                id="so_dien_thoai"
-                name="so_dien_thoai"
-                value="{{ old('so_dien_thoai') }}"
-                placeholder="Nhập số điện thoại (tùy chọn)"
-                autocomplete="tel"
-            >
+            @foreach ($errors->all() as $loi)
 
-            <label for="dia_chi">Địa chỉ giao hàng</label>
-            <input
-                type="text"
-                id="dia_chi"
-                name="dia_chi"
-                value="{{ old('dia_chi') }}"
-                placeholder="Nhập địa chỉ (tùy chọn)"
-                autocomplete="street-address"
-            >
+                <div>{{ $loi }}</div>
 
-            <label for="password">Mật khẩu</label>
-            <input
-                type="password"
-                id="password"
-                name="password"
-                placeholder="Nhập mật khẩu (tối thiểu 6 ký tự)"
-                autocomplete="new-password"
-                required
-            >
+            @endforeach
 
-            <label for="password_confirmation">Nhập lại mật khẩu</label>
-            <input
-                type="password"
-                id="password_confirmation"
-                name="password_confirmation"
-                placeholder="Nhập lại mật khẩu"
-                autocomplete="new-password"
-                required
-            >
-
-            <button type="submit">Đăng ký</button>
-        </form>
-
-        <div class="lien-ket">
-            <div>Đã có tài khoản? <a href="{{ route('dang-nhap') }}">Đăng nhập ngay</a></div>
-            <div><a href="{{ route('trang-chu') }}">Quay về trang chủ</a></div>
         </div>
-    </main>
-</body>
-</html>
+
+    @endif
+
+    {{-- Form dang ky --}}
+    <form
+        class="xt-form"
+        method="POST"
+        action="{{ route('xu-ly-dang-ky') }}"
+    >
+
+        @csrf
+
+        <div class="xt-luoi">
+
+            {{-- Ho va ten --}}
+            <div class="xt-truong">
+
+                <label for="name">
+                    Họ và tên
+                </label>
+
+                <input
+                    type="text"
+                    id="name"
+                    name="name"
+                    value="{{ old('name') }}"
+                    placeholder="Nhập họ và tên"
+                    autocomplete="name"
+                    required
+                    autofocus
+                >
+
+            </div>
+
+            {{-- Email --}}
+            <div class="xt-truong">
+
+                <label for="email">
+                    Email
+                </label>
+
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    value="{{ old('email') }}"
+                    placeholder="Nhập email"
+                    autocomplete="email"
+                    required
+                >
+
+            </div>
+
+            {{-- So dien thoai --}}
+            <div class="xt-truong">
+
+                <label for="so_dien_thoai">
+
+                    Số điện thoại
+
+                    <small>(tùy chọn)</small>
+
+                </label>
+
+                <input
+                    type="text"
+                    id="so_dien_thoai"
+                    name="so_dien_thoai"
+                    value="{{ old('so_dien_thoai') }}"
+                    placeholder="Nhập số điện thoại"
+                    autocomplete="tel"
+                >
+
+            </div>
+
+            {{-- Dia chi --}}
+            <div class="xt-truong">
+
+                <label for="dia_chi">
+
+                    Địa chỉ giao hàng
+
+                    <small>(tùy chọn)</small>
+
+                </label>
+
+                <input
+                    type="text"
+                    id="dia_chi"
+                    name="dia_chi"
+                    value="{{ old('dia_chi') }}"
+                    placeholder="Nhập địa chỉ"
+                    autocomplete="street-address"
+                >
+
+            </div>
+
+            {{-- Mat khau --}}
+            <div class="xt-truong">
+
+                <label for="password">
+                    Mật khẩu
+                </label>
+
+                <div class="xt-matkhau">
+
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="Tối thiểu 6 ký tự"
+                        autocomplete="new-password"
+                        required
+                    >
+
+                    <button
+                        type="button"
+                        class="xt-hienmatkhau"
+                        data-hienmatkhau="password"
+                        aria-controls="password"
+                        aria-label="Hiện mật khẩu"
+                        aria-pressed="false"
+                        hidden
+                    >
+                        Hiện
+                    </button>
+
+                </div>
+
+            </div>
+
+            {{-- Xac nhan mat khau --}}
+            <div class="xt-truong">
+
+                <label for="password_confirmation">
+                    Nhập lại mật khẩu
+                </label>
+
+                <div class="xt-matkhau">
+
+                    <input
+                        type="password"
+                        id="password_confirmation"
+                        name="password_confirmation"
+                        placeholder="Nhập lại mật khẩu"
+                        autocomplete="new-password"
+                        required
+                    >
+
+                    <button
+                        type="button"
+                        class="xt-hienmatkhau"
+                        data-hienmatkhau="password_confirmation"
+                        aria-controls="password_confirmation"
+                        aria-label="Hiện mật khẩu xác nhận"
+                        aria-pressed="false"
+                        hidden
+                    >
+                        Hiện
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <button type="submit" class="xt-nut">
+            Đăng ký
+        </button>
+
+    </form>
+
+    {{-- Lien ket dang nhap --}}
+    <div class="xt-lienket">
+
+        Đã có tài khoản?
+
+        <a href="{{ route('dang-nhap') }}">
+            Đăng nhập ngay
+        </a>
+
+    </div>
+
+@endsection

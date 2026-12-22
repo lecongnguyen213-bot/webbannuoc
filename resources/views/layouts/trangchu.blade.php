@@ -78,7 +78,10 @@
                     <a href="{{ route('san-pham.index') }}" @class(['is-active' => request()->routeIs('san-pham.*')]) @if (request()->routeIs('san-pham.*')) aria-current="page" @endif>Sản phẩm</a>
                     <!-- <span class="nav-placeholder" title="Sẽ kết nối trang khuyến mãi">Khuyến mãi</span> -->
                     <a href="{{ route('tin-tuc.index') }}" @class(['is-active' => request()->routeIs('tin-tuc.*')]) @if (request()->routeIs('tin-tuc.*')) aria-current="page" @endif>Tin tức</a>
-                    <a href="{{ route('trang-chu') }}#gioi-thieu">Giới thiệu</a>
+                    <a href="{{ route('gioi-thieu') }}" @class(['is-active' => request()->routeIs('gioi-thieu')])
+                        @if(request()->routeIs('gioi-thieu')) aria-current="page" @endif>
+                        Giới thiệu
+                    </a>
                 </nav>
                 <div class="nav-right">
                     <a href="{{ route('khach-hang.don-hang.index') }}" class="btn btn-outline">

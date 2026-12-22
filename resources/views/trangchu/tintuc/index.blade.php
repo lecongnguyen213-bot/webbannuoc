@@ -1,35 +1,223 @@
 @extends('layouts.trangchu')
+
 @section('title', 'Tin tức - Lê Gia Phát Water')
+
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('css/tintuc.css') }}">
+@endpush
+
 @section('content')
-    <main class="container" style="padding:42px 0 70px">
-        <div style="margin-bottom:28px">
-            <h1 style="font-size:34px;color:#075b98">Tin tức & Kiến thức nước uống</h1>
-            <p style="color:#718296">Cập nhật thông tin, kiến thức và hoạt động mới nhất.</p>
+
+    <div class="tintuc">
+
+        {{-- Tieu de --}}
+        <header class="ttuc-tieude">
+
+            <nav class="ttuc-duongdan" aria-label="Đường dẫn">
+
+                <a href="{{ route('trang-chu') }}">
+                    Trang chủ
+                </a>
+
+                <span aria-hidden="true">/</span>
+
+                <span aria-current="page">Tin tức</span>
+
+            </nav>
+
+            <h1>Tin tức &amp; Kiến thức nước uống</h1>
+
+            <p>
+                Cập nhật thông tin, kiến thức và hoạt động mới nhất.
+            </p>
+
+        </header>
+
+        {{-- Tim kiem va loc danh muc --}}
+        <form class="ttuc-boloc" method="GET" action="{{ route('tin-tuc.index') }}">
+
+            {{-- Tim kiem --}}
+            <div class="ttuc-truong">
+
+                <label for="tintuc-timkiem">
+                    Tìm bài viết
+                </label>
+
+                <input type="search" name="q" id="tintuc-timkiem" value="{{ request('q') }}"
+                    placeholder="Nhập từ khóa tìm kiếm...">
+
+            </div>
+
+            {{-- Loc danh muc --}}
+            <div class="ttuc-truong">
+
+                <label for="tintuc-danhmuc">
+                    Danh mục
+                </label>
+
+                <select name="danh_muc" id="tintuc-danhmuc">
+
+                    <option value="">
+                        Tất cả danh mục
+                    </option>
+
+                    @foreach($danhMuc as $dm)
+
+                        <option value="{{ $dm->slug }}" @selected(request('danh_muc') == $dm->slug)>
+                            {{ $dm->ten_danh_muc }}
+                        </option>
+
+                    @endforeach
+
+                </select>
+
+            </div>
+
+            <button type="submit" class="ttuc-nut">
+                Tìm kiếm
+            </button>
+
+        </form>
+
+        {{-- So luong ket qua --}}
+        <div class="ttuc-ketqua">
+
+            <span>
+                {{ $baiViet->total() }} bài viết
+            </span>
+
+            @if(request()->filled('q') || request()->filled('danh_muc'))
+
+                <a href="{{ route('tin-tuc.index') }}">
+                    Xóa bộ lọc
+                </a>
+
+            @endif
+
         </div>
-        <form method="GET" style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:30px"><input name="q"
-                value="{{ request('q') }}" placeholder="Tìm bài viết..."
-                style="flex:1;min-width:200px;padding:12px;border:1px solid #ddd;border-radius:8px"><select name="danh_muc"
-                style="padding:12px;border:1px solid #ddd;border-radius:8px">
-                <option value="">Tất cả danh mục</option>@foreach($danhMuc as $dm)
-                    <option value="{{ $dm->slug }}" @selected(request('danh_muc') == $dm->slug)>{{ $dm->ten_danh_muc }}</option>
-                @endforeach
-            </select><button style="background:#087ac4;color:white;border:0;border-radius:8px;padding:12px 24px">Tìm
-                kiếm</button></form>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:24px">
+
+        {{-- Danh sach bai viet --}}
+        <div class="ttuc-danhsach">
+
             @forelse($baiViet as $tin)
-                <article style="background:white;border:1px solid #e4edf5;border-radius:12px;overflow:hidden"><a
-                        href="{{ route('tin-tuc.show', $tin->slug) }}">@if($tin->anh_dai_dien)<img
-                            src="{{ asset('storage/' . $tin->anh_dai_dien) }}" alt="{{ $tin->anh_alt ?: $tin->tieu_de }}"
-                        style="width:100%;height:200px;object-fit:cover">@else<div style="height:200px;background:#e9f3fb">
-                            </div>@endif</a>
-                    <div style="padding:20px"><small style="color:#087ac4">{{ $tin->danhMuc?->ten_danh_muc }} ·
-                            {{ $tin->ngay_dang?->format('d/m/Y') }}</small>
-                        <h2 style="font-size:21px;margin:12px 0"><a href="{{ route('tin-tuc.show', $tin->slug) }}"
-                                style="color:#19344b">{{ $tin->tieu_de }}</a></h2>
-                        <p style="color:#718296">{{ \Illuminate\Support\Str::limit($tin->tom_tat ?: $tin->noi_dung, 145) }}</p><a
-                            href="{{ route('tin-tuc.show', $tin->slug) }}" style="color:#087ac4">Đọc tiếp →</a>
-                    </div>
-            </article>@empty<p>Chưa có bài viết phù hợp.</p>@endforelse
+
+                    <article class="ttuc-the">
+
+                        {{-- Anh dai dien --}}
+                        <a class="ttuc-anh" href="{{ route('tin-tuc.show', $tin->slug) }}" aria-label="Đọc bài {{ $tin->tieu_de }}">
+
+                            @if($tin->anh_dai_dien)
+
+                                <img src="{{ asset('storage/' . $tin->anh_dai_dien) }}" alt="{{ $tin->anh_alt ?: $tin->tieu_de }}"
+                                    loading="lazy">
+
+                            @else
+
+                                <span class="ttuc-khonganh" aria-hidden="true">
+                                    💧
+                                </span>
+
+                            @endif
+
+                            {{-- Bai viet noi bat --}}
+                            @if($tin->noi_bat)
+
+                                <span class="ttuc-noibat">
+                                    ★ Nổi bật
+                                </span>
+
+                            @endif
+
+                        </a>
+
+                        {{-- Noi dung bai viet --}}
+                        <div class="ttuc-noidungthe">
+
+                            <div class="ttuc-thongtin">
+
+                                @if($tin->danhMuc)
+
+                                    <span class="ttuc-danhmuc">
+
+                                        {{ $tin->danhMuc->ten_danh_muc }}
+
+                                    </span>
+
+                                @endif
+
+                                <time datetime="{{ $tin->ngay_dang?->format('Y-m-d') }}">
+
+                                    {{ $tin->ngay_dang?->format('d/m/Y') }}
+
+                                </time>
+
+                            </div>
+
+                            {{-- Tieu de bai viet --}}
+                            <h2>
+
+                                <a href="{{ route('tin-tuc.show', $tin->slug) }}">
+
+                                    {{ $tin->tieu_de }}
+
+                                </a>
+
+                            </h2>
+
+                            {{-- Tom tat --}}
+                            <p>
+
+                                {{ \Illuminate\Support\Str::limit(
+                    $tin->tom_tat ?: $tin->noi_dung,
+                    145
+                ) }}
+
+                            </p>
+
+                            <a class="ttuc-doctiep" href="{{ route('tin-tuc.show', $tin->slug) }}">
+
+                                Đọc tiếp
+
+                                <span aria-hidden="true">→</span>
+
+                            </a>
+
+                        </div>
+
+                    </article>
+
+            @empty
+
+                {{-- Khong co bai viet --}}
+                <div class="ttuc-rong">
+
+                    <span aria-hidden="true">📰</span>
+
+                    <h2>Chưa có bài viết phù hợp</h2>
+
+                    <p>
+                        Hãy thử từ khóa khác hoặc chọn lại danh mục.
+                    </p>
+
+                    <a class="ttuc-nut" href="{{ route('tin-tuc.index') }}">
+
+                        Xem tất cả tin tức
+
+                    </a>
+
+                </div>
+
+            @endforelse
+
         </div>
-        <div style="margin-top:30px">{{ $baiViet->links() }}</div>
-</main>@endsection
+
+        {{-- Phan trang --}}
+        <div class="ttuc-phantrang">
+
+            {{ $baiViet->links('pagination::bootstrap-4') }}
+
+        </div>
+
+    </div>
+
+@endsection

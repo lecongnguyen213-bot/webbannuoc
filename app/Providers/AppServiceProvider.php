@@ -38,10 +38,20 @@ class AppServiceProvider extends ServiceProvider
                 ->line('Nếu bạn không thực hiện đăng ký tài khoản này, vui lòng bỏ qua email này.');
         });
 
-        View::composer('layouts.trangchu', function ($view) {
-            $cauHinhTrangChu = QuanLyTrangChu::query()->first();
+        View::composer([
+            'layouts.trangchu',
+            'layouts.xacthuc',
+            'trangchu.gioithieu',
+        ], function ($view) {
 
-            $view->with('cauHinhTrangChu', $cauHinhTrangChu);
+            if (!array_key_exists('cauHinhTrangChu', $view->getData())) {
+
+                $cauHinhTrangChu = QuanLyTrangChu::query()->first();
+
+                $view->with('cauHinhTrangChu', $cauHinhTrangChu);
+
+            }
+
         });
 
         Schema::defaultStringLength(191);

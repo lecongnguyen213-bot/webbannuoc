@@ -1,143 +1,58 @@
-<!DOCTYPE html>
-<html lang="vi">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+@extends('layouts.xacthuc')
 
-    <title>Đăng nhập - Cửa hàng nước uống</title>
+@section('title', 'Đăng nhập - Lê Gia Phát Water')
 
-    <style>
-        * {
-            box-sizing: border-box;
-        }
+@section('content')
 
-        body {
-            margin: 0;
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            background: #eef5fb;
-            font-family: Arial, sans-serif;
-        }
-
-        .hop-dang-nhap {
-            width: 100%;
-            max-width: 420px;
-            margin: 20px;
-            padding: 35px;
-            background: white;
-            border-radius: 14px;
-            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
-        }
-
-        h1 {
-            text-align: center;
-            color: #0874b9;
-            font-size: 26px;
-            margin-bottom: 10px;
-        }
-
-        .mo-ta {
-            text-align: center;
-            color: #666;
-            margin-bottom: 30px;
-        }
-
-        label {
-            display: block;
-            margin-bottom: 8px;
-            font-weight: bold;
-            color: #333;
-        }
-
-        input {
-            width: 100%;
-            padding: 12px;
-            margin-bottom: 20px;
-            border: 1px solid #ccc;
-            border-radius: 7px;
-            font-size: 15px;
-        }
-
-        input:focus {
-            outline: none;
-            border-color: #0874b9;
-        }
-
-        button {
-            width: 100%;
-            padding: 13px;
-            background: #0874b9;
-            border: none;
-            border-radius: 7px;
-            color: white;
-            font-size: 16px;
-            font-weight: bold;
-            cursor: pointer;
-        }
-
-        button:hover {
-            background: #055c94;
-        }
-
-        .thong-bao-loi {
-            padding: 12px;
-            margin-bottom: 20px;
-            background: #fff0f0;
-            color: #b42318;
-            border-radius: 7px;
-            font-size: 14px;
-        }
-
-        .thong-bao-thanh-cong {
-            padding: 12px;
-            margin-bottom: 20px;
-            background: #e8f7ec;
-            color: #176c35;
-            border-radius: 7px;
-            font-size: 14px;
-        }
-
-        .lien-ket {
-            margin-top: 22px;
-            text-align: center;
-        }
-
-        .lien-ket a {
-            color: #0874b9;
-            text-decoration: none;
-        }
-    </style>
-</head>
-
-<body>
-    <main class="hop-dang-nhap">
+    {{-- Tieu de --}}
+    <div class="xt-dautrang">
 
         <h1>Đăng nhập</h1>
 
-        <p class="mo-ta">
-            Hệ thống bán nước uống trực tuyến
-        </p>
+        <p>Chào mừng bạn quay trở lại!</p>
 
-        @if (session('thanh_cong'))
-            <div class="thong-bao-thanh-cong">
-                {{ session('thanh_cong') }}
-            </div>
-        @endif
+    </div>
 
-        @if ($errors->any())
-            <div class="thong-bao-loi">
-                @foreach ($errors->all() as $loi)
-                    <div>{{ $loi }}</div>
-                @endforeach
-            </div>
-        @endif
+    {{-- Thong bao thanh cong --}}
+    @if (session('thanh_cong'))
 
-        <form method="POST" action="{{ route('xu-ly-dang-nhap') }}">
-            @csrf
+        <div class="xt-thongbao xt-thanhcong" role="status">
 
-            <label for="email">Email</label>
+            {{ session('thanh_cong') }}
+
+        </div>
+
+    @endif
+
+    {{-- Thong bao loi --}}
+    @if ($errors->any())
+
+        <div class="xt-thongbao xt-loi" role="alert">
+
+            @foreach ($errors->all() as $loi)
+
+                <div>{{ $loi }}</div>
+
+            @endforeach
+
+        </div>
+
+    @endif
+
+    {{-- Form dang nhap --}}
+    <form
+        class="xt-form"
+        method="POST"
+        action="{{ route('xu-ly-dang-nhap') }}"
+    >
+
+        @csrf
+
+        <div class="xt-truong">
+
+            <label for="email">
+                Email
+            </label>
 
             <input
                 type="email"
@@ -150,30 +65,56 @@
                 autofocus
             >
 
-            <label for="password">Mật khẩu</label>
-
-            <input
-                type="password"
-                id="password"
-                name="password"
-                placeholder="Nhập mật khẩu"
-                autocomplete="current-password"
-                required
-            >
-
-            <button type="submit">
-                Đăng nhập
-            </button>
-        </form>
-
-        <div class="lien-ket">
-            <a href="{{ route('dang-ky') }}">Đăng ký</a>
-            <br>
-            <a href="{{ route('trang-chu') }}">
-                Quay về trang chủ
-            </a>
         </div>
 
-    </main>
-</body>
-</html>
+        <div class="xt-truong">
+
+            <label for="password">
+                Mật khẩu
+            </label>
+
+            <div class="xt-matkhau">
+
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    placeholder="Nhập mật khẩu"
+                    autocomplete="current-password"
+                    required
+                >
+
+                <button
+                    type="button"
+                    class="xt-hienmatkhau"
+                    data-hienmatkhau="password"
+                    aria-controls="password"
+                    aria-label="Hiện mật khẩu"
+                    aria-pressed="false"
+                    hidden
+                >
+                    Hiện
+                </button>
+
+            </div>
+
+        </div>
+
+        <button class="xt-nut" type="submit">
+            Đăng nhập
+        </button>
+
+    </form>
+
+    {{-- Lien ket dang ky --}}
+    <div class="xt-lienket">
+
+        Chưa có tài khoản?
+
+        <a href="{{ route('dang-ky') }}">
+            Đăng ký ngay
+        </a>
+
+    </div>
+
+@endsection

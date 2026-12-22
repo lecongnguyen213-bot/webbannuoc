@@ -1,9 +1,13 @@
-
 @extends('layouts.trangchu')
 
 @section('title', 'Đơn hàng của tôi - Lê Gia Phát Water')
 
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('css/donhang.css') }}">
+@endpush
+
 @section('content')
+
 @php
     $tenTrangThai = [
         'cho_xac_nhan' => 'Chờ xác nhận',
@@ -15,83 +19,152 @@
     ];
 @endphp
 
-<div style="max-width:1100px;margin:35px auto;padding:0 16px;">
-    <h1 style="margin-bottom:24px;">Đơn hàng của tôi</h1>
+<div class="donhang">
 
-    @forelse($donHangs as $don)
-        <div style="background:white;border:1px solid #e4edf5;
-                    border-radius:14px;padding:22px;margin-bottom:16px;">
+    {{-- Tieu de --}}
+    <header class="dh-tieude">
+        <div>
+            <nav class="dh-duongdan" aria-label="Đường dẫn">
+                <a href="{{ route('trang-chu') }}">
+                    Trang chủ
+                </a>
 
-            <div style="display:flex;justify-content:space-between;
-                        align-items:center;gap:12px;flex-wrap:wrap;">
-                <div>
-                    <strong>{{ $don->ma_don_hang }}</strong>
-                    <div style="color:#718296;font-size:14px;margin-top:5px;">
-                        Ngày đặt:
-                        {{ \Carbon\Carbon::parse($don->ngay_dat)->format('d/m/Y H:i') }}
+                <span>/</span>
+
+                <span aria-current="page">
+                    Đơn hàng của tôi
+                </span>
+            </nav>
+
+            <h1>Đơn hàng của tôi</h1>
+
+            <p>Theo dõi đơn hàng và tình trạng thanh toán.</p>
+        </div>
+
+        <span class="dh-dem">
+            {{ $donHangs->total() }} đơn hàng
+        </span>
+    </header>
+
+    {{-- Danh sach don hang --}}
+    <div class="dh-danhsach">
+
+        @forelse($donHangs as $don)
+
+            <article class="dh-khung dh-the">
+
+                {{-- Thong tin dau the --}}
+                <div class="dh-dauthe">
+
+                    <div>
+                        <h2>
+                            {{ $don->ma_don_hang }}
+                        </h2>
+
+                        <small>
+                            {{ \Carbon\Carbon::parse($don->ngay_dat)->format('d/m/Y H:i') }}
+                        </small>
                     </div>
+
+                    <span class="dh-trangthai {{ $don->trang_thai }}">
+                        {{ $tenTrangThai[$don->trang_thai] ?? $don->trang_thai }}
+                    </span>
+
                 </div>
 
-                <span style="background:#eaf5ff;color:#087ac4;
-                             border-radius:20px;padding:7px 12px;">
-                    {{ $tenTrangThai[$don->trang_thai] ?? $don->trang_thai }}
-                </span>
-            </div>
+                <div class="dh-hang">
+                    <span>Người nhận</span>
 
-            <hr style="border:0;border-top:1px solid #edf2f7;margin:16px 0;">
+                    <strong>
+                        {{ $don->ten_nguoi_nhan }}
+                    </strong>
+                </div>
 
-            <p>
-                <strong>Người nhận:</strong>
-                {{ $don->ten_nguoi_nhan }}
-            </p>
+                <div class="dh-hang">
+                    <span>Phương thức thanh toán</span>
 
-            <p>
-                <strong>Thanh toán:</strong>
-                {{ $don->phuong_thuc_thanh_toan === 'cod'
-                    ? 'Thanh toán khi nhận hàng'
-                    : 'Chuyển khoản ngân hàng' }}
-            </p>
+                    <strong>
+                        {{ $don->phuong_thuc_thanh_toan === 'cod'
+                            ? 'Thanh toán khi nhận hàng'
+                            : 'Chuyển khoản ngân hàng' }}
+                    </strong>
+                </div>
 
-            <p>
-                <strong>Trạng thái thanh toán:</strong>
-                @switch($don->trang_thai_thanh_toan)
-                    @case('da_thanh_toan')
-                        Đã thanh toán
-                        @break
-                    @case('hoan_tien')
-                        Đã hoàn tiền
-                        @break
-                    @default
-                        Chưa thanh toán
-                @endswitch
-            </p>
+                <div class="dh-hang">
+                    <span>Trạng thái thanh toán</span>
 
-            <div style="display:flex;justify-content:space-between;
-                        align-items:center;gap:12px;flex-wrap:wrap;">
-                <strong style="color:#087ac4;font-size:20px;">
-                    {{ number_format($don->tong_tien, 0, ',', '.') }}đ
-                </strong>
+                    <strong class="dh-trangthai {{ $don->trang_thai_thanh_toan }}">
 
-                <a href="{{ route('khach-hang.don-hang.show', $don->id) }}"
-                   style="background:#087ac4;color:white;padding:11px 18px;
-                          border-radius:8px;text-decoration:none;">
-                    Xem chi tiết
+                        @switch($don->trang_thai_thanh_toan)
+
+                            @case('da_thanh_toan')
+                                Đã thanh toán
+                                @break
+
+                            @case('hoan_tien')
+                                Đã hoàn tiền
+                                @break
+
+                            @default
+                                Chưa thanh toán
+
+                        @endswitch
+
+                    </strong>
+                </div>
+
+                {{-- Tong tien va nut chi tiet --}}
+                <div class="dh-chanthe">
+
+                    <div>
+                        <small>Tổng thanh toán</small>
+
+                        <strong class="dh-tien">
+                            {{ number_format($don->tong_tien, 0, ',', '.') }}đ
+                        </strong>
+                    </div>
+
+                    <a
+                        class="dh-nut"
+                        href="{{ route('khach-hang.don-hang.show', $don->id) }}"
+                    >
+                        Xem chi tiết →
+                    </a>
+
+                </div>
+
+            </article>
+
+        @empty
+
+            <div class="dh-khung dh-rong">
+
+                <span aria-hidden="true">📦</span>
+
+                <h2>Bạn chưa có đơn hàng nào</h2>
+
+                <p>
+                    Hãy khám phá các sản phẩm nước uống
+                    của Lê Gia Phát Water.
+                </p>
+
+                <a
+                    class="dh-nut"
+                    href="{{ route('san-pham.index') }}"
+                >
+                    Xem sản phẩm
                 </a>
-            </div>
-        </div>
-    @empty
-        <div style="background:white;padding:40px;text-align:center;
-                    border-radius:14px;">
-            <h3>Bạn chưa có đơn hàng nào</h3>
-            <p>Hãy khám phá các sản phẩm nước uống của Lê Gia Phát Water.</p>
-            <a href="{{ route('san-pham.index') }}">
-                Xem sản phẩm
-            </a>
-        </div>
-    @endforelse
 
-    <div style="margin-top:20px;">
-        {{ $donHangs->links() }}
+            </div>
+
+        @endforelse
+
     </div>
+
+    {{-- Phan trang --}}
+    <div class="dh-phantrang">
+        {{ $donHangs->links('pagination::bootstrap-4') }}
+    </div>
+
 </div>
 @endsection

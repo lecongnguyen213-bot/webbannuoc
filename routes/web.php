@@ -101,7 +101,8 @@ Route::get('/', [TrangChuController::class, 'index'])
     ->name('trang-chu');
 Route::get('/tin-tuc', [CongKhaiTinTucController::class, 'index'])->name('tin-tuc.index');
 Route::get('/tin-tuc/{slug}', [CongKhaiTinTucController::class, 'show'])->name('tin-tuc.show');
-
+Route::view('/gioi-thieu', 'trangchu.gioithieu')
+    ->name('gioi-thieu');
 Route::get('/san-pham', [SanPhamController::class, 'index'])
     ->name('san-pham.index');
 
