@@ -1,0 +1,752 @@
+/* ==============================
+   MAU SAC VA KICH THUOC LAYOUT
+================================ */
+
+:root {
+    --sidebar-width: 248px;
+    --sidebar-bg: #102e43;
+    --sidebar-hover: #ffffff12;
+    --sidebar-active: #0878a8;
+    --page-bg: #f3f7fa;
+    --border-color: #dce7ef;
+    --primary-color: #087ac4;
+    --header-height: 64px;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--page-bg);
+    color: #243e51;
+    font: 14px/1.55 "Segoe UI", Arial, sans-serif;
+}
+
+a {
+    text-decoration: none;
+}
+
+:where(.admin-sidebar, .admin-header, .admin-breadcrumb) :focus-visible {
+    outline: 2px solid #55c7ef;
+    outline-offset: 3px;
+}
+
+/* ==============================
+   SIDEBAR
+================================ */
+
+.admin-sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 1030;
+
+    display: flex;
+    flex-direction: column;
+
+    width: var(--sidebar-width);
+
+    background: var(--sidebar-bg);
+    color: #fff;
+
+    box-shadow: 4px 0 24px #102e4314;
+
+    transition: transform .25s ease, visibility .25s;
+}
+
+/* Logo */
+
+.sidebar-top {
+    display: flex;
+    align-items: center;
+
+    min-height: var(--header-height);
+
+    border-bottom: 1px solid #ffffff16;
+
+    padding: 0 12px;
+    gap: 6px;
+}
+
+.sidebar-brand {
+    display: flex;
+    flex: 1;
+    align-items: center;
+
+    gap: 9px;
+
+    min-width: 0;
+    min-height: var(--header-height);
+
+    padding: 9px 0;
+
+    color: #fff;
+}
+
+.sidebar-brand:hover {
+    color: #fff;
+}
+
+.brand-icon {
+    display: grid;
+    place-items: center;
+
+    flex: 0 0 38px;
+
+    width: 38px;
+    height: 38px;
+
+    border-radius: 10px;
+    border: 1px solid #b5e9ff40;
+
+    background: #ffffff15;
+    color: #a3e5ff;
+
+    font-size: 20px;
+
+    overflow: hidden;
+}
+
+.company-logo {
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: contain;
+
+    padding: 2px;
+    background: #fff;
+}
+
+.brand-name {
+    min-width: 0;
+
+    font-size: 16px;
+    font-weight: 750;
+    line-height: 1.3;
+
+    overflow-wrap: anywhere;
+}
+
+/* Nut dong menu mobile */
+
+.sidebar-close {
+    display: none;
+
+    flex: 0 0 36px;
+
+    width: 36px;
+    height: 36px;
+
+    place-items: center;
+
+    border: 0;
+    border-radius: 9px;
+
+    color: #fff;
+    background: #ffffff15;
+
+    font-size: 15px;
+}
+
+.sidebar-close:hover {
+    background: #ffffff29;
+}
+
+/* Danh sach menu */
+
+.sidebar-scroll {
+    flex: 1;
+    min-height: 0;
+
+    overflow-y: auto;
+    overscroll-behavior: contain;
+
+    scrollbar-width: thin;
+    scrollbar-color: #5b7c91 transparent;
+
+    padding: 12px 10px;
+}
+
+.sidebar-heading {
+    margin: 18px 9px 7px;
+
+    color: #adc4d4;
+
+    font-size: 11px;
+    font-weight: 750;
+
+    letter-spacing: .06em;
+    text-transform: uppercase;
+}
+
+.sidebar-heading:first-child {
+    margin-top: 3px;
+}
+
+.sidebar-link {
+    display: flex;
+    align-items: center;
+
+    gap: 10px;
+
+    min-height: 42px;
+
+    margin-bottom: 3px;
+    padding: 9px 11px;
+
+    border-radius: 9px;
+
+    color: #d6e5ef;
+
+    font-size: 14px;
+    line-height: 1.4;
+
+    transition: background .18s, color .18s;
+}
+
+.sidebar-link>i:first-child {
+    flex: 0 0 21px;
+
+    width: 21px;
+
+    text-align: center;
+    font-size: 17px;
+
+    transition: transform .18s;
+}
+
+.sidebar-link>span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+/* Hieu ung hover */
+
+.sidebar-link:hover {
+    color: #fff;
+    background: var(--sidebar-hover);
+}
+
+.sidebar-link:hover>i:first-child {
+    transform: translateX(2px);
+}
+
+/* Menu dang duoc chon */
+
+.sidebar-link.active {
+    color: #fff;
+    background: var(--sidebar-active);
+
+    font-weight: 700;
+
+    box-shadow:
+        inset 3px 0 0 #80deef,
+        0 4px 14px #0002;
+}
+
+/* Chuc nang chua phat trien */
+
+.sidebar-link.disabled-link {
+    opacity: .55;
+    cursor: default;
+}
+
+.sidebar-link.disabled-link:hover {
+    background: transparent;
+}
+
+.sidebar-external {
+    font-size: 12px;
+}
+
+/* Footer sidebar */
+
+.sidebar-footer {
+    padding: 11px 12px;
+
+    border-top: 1px solid #ffffff16;
+
+    color: #adc4d4;
+    font-size: 11px;
+
+    overflow-wrap: anywhere;
+}
+
+/* ==============================
+   NOI DUNG CHINH
+================================ */
+
+.admin-main {
+    min-width: 0;
+    min-height: 100vh;
+
+    margin-left: var(--sidebar-width);
+
+    transition: margin-left .25s ease;
+}
+
+/* ==============================
+   HEADER
+================================ */
+
+.admin-header {
+    position: sticky;
+    top: 0;
+    z-index: 1020;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 12px;
+
+    min-height: var(--header-height);
+
+    padding: 10px 22px;
+
+    border-bottom: 1px solid var(--border-color);
+
+    background: #fff;
+
+    box-shadow: 0 3px 12px #143b5809;
+}
+
+.header-left,
+.header-right {
+    display: flex;
+    align-items: center;
+
+    gap: 10px;
+
+    min-width: 0;
+}
+
+.header-left {
+    flex: 1;
+}
+
+.header-right {
+    flex-shrink: 0;
+}
+
+.header-title {
+    min-width: 0;
+
+    color: #12476b;
+
+    font-size: 16px;
+    line-height: 1.35;
+    font-weight: 750;
+
+    overflow-wrap: anywhere;
+}
+
+/* Nut thu gon sidebar */
+
+.sidebar-toggle {
+    display: grid;
+    place-items: center;
+
+    flex: 0 0 38px;
+
+    width: 38px;
+    height: 38px;
+
+    border: 1px solid #dbe9f3;
+    border-radius: 10px;
+
+    background: #f2f8fc;
+    color: #075b98;
+
+    padding: 0;
+    font-size: 22px;
+
+    transition: background .18s;
+}
+
+.sidebar-toggle:hover {
+    background: #e4f3fc;
+}
+
+.header-divider {
+    height: 28px;
+
+    border-left: 1px solid var(--border-color);
+}
+
+/* Thong tin nguoi dung */
+
+.user-avatar {
+    display: grid;
+    place-items: center;
+
+    flex: 0 0 34px;
+
+    width: 34px;
+    height: 34px;
+
+    border-radius: 11px;
+
+    background: #e5f4fd;
+    color: #075b98;
+
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.user-info {
+    min-width: 0;
+    max-width: 165px;
+}
+
+.user-name {
+    font-size: 13px;
+    font-weight: 750;
+    line-height: 1.35;
+
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.user-role {
+    font-size: 11px;
+    color: #60778a;
+}
+
+/* Nut dang xuat */
+
+.admin-logout {
+    font-size: 13px;
+
+    border-color: #dbe9f3;
+    border-radius: 9px;
+
+    color: #43586a;
+}
+
+.admin-logout:hover {
+    background: #fff1f2;
+    color: #b42347;
+    border-color: #f2cada;
+}
+
+/* ==============================
+   BREADCRUMB
+================================ */
+
+.admin-breadcrumb {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+
+    gap: 7px;
+
+    padding: 10px 22px;
+
+    border-bottom: 1px solid var(--border-color);
+
+    background: #fff;
+    color: #60778a;
+
+    font-size: 13px;
+
+    overflow-wrap: anywhere;
+}
+
+.admin-breadcrumb a {
+    color: var(--primary-color);
+    font-weight: 600;
+}
+
+.admin-breadcrumb>i {
+    font-size: 10px;
+}
+
+.admin-content {
+    min-width: 0;
+
+    padding: 22px;
+
+    font-size: 14px;
+}
+
+/* ==============================
+   BOOTSTRAP DUNG CHUNG
+================================ */
+
+.admin-content :where(.card) {
+    min-width: 0;
+
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+
+    box-shadow: 0 3px 15px #143b5809;
+}
+
+.admin-content :where(.card-header) {
+    padding: 12px 15px;
+
+    background: #fff;
+    font-weight: 700;
+}
+
+.admin-content :where(.card-body) {
+    padding: 15px;
+}
+
+/* Form */
+
+.admin-content :where(.form-control,
+    .form-select,
+    .btn,
+    .table) {
+    font-size: 14px;
+}
+
+.admin-content :where(.form-control, .form-select) {
+    min-height: 38px;
+
+    border-color: #cddce7;
+    border-radius: 8px;
+}
+
+.admin-content :where(.form-control, .form-select):focus {
+    border-color: #68b8e6;
+
+    box-shadow: 0 0 0 .2rem #087ac41a;
+}
+
+/* Button */
+
+.admin-content :where(.btn) {
+    border-radius: 8px;
+}
+
+.admin-content :where(.btn-primary) {
+    --bs-btn-bg: #087ac4;
+    --bs-btn-border-color: #087ac4;
+
+    --bs-btn-hover-bg: #075b98;
+    --bs-btn-hover-border-color: #075b98;
+
+    --bs-btn-active-bg: #075b98;
+    --bs-btn-active-border-color: #075b98;
+}
+
+/* Bang du lieu */
+
+.admin-content :where(.table) {
+    --bs-table-bg: transparent;
+}
+
+.admin-content :where(.table thead th) {
+    padding: 11px 12px;
+
+    background: #f3f8fc;
+    color: #43586a;
+
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.admin-content :where(.table tbody td) {
+    padding: 11px 12px;
+    vertical-align: middle;
+}
+
+.admin-content :where(.table-responsive,
+    [class$="-table-wrap"],
+    [class$="-table-wrapper"]) {
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+/* ==============================
+   OVERLAY
+================================ */
+
+.sidebar-overlay {
+    display: none;
+}
+
+/* ==============================
+   RESPONSIVE DESKTOP
+================================ */
+
+@media (min-width: 992px) {
+
+    body.sidebar-collapsed .admin-sidebar {
+        transform: translateX(-100%);
+        visibility: hidden;
+    }
+
+    body.sidebar-collapsed .admin-main {
+        margin-left: 0;
+    }
+
+}
+
+/* Ho tro cuon noi dung co kich thuoc rong */
+
+@media (max-width: 1199.98px) {
+
+    .admin-content {
+        overflow-x: auto;
+    }
+
+}
+
+/* ==============================
+   RESPONSIVE TABLET
+================================ */
+
+@media (max-width: 991.98px) {
+
+    :root {
+        --sidebar-width: min(280px, 86vw);
+    }
+
+    .admin-sidebar {
+        z-index: 1045;
+
+        transform: translateX(-100%);
+        visibility: hidden;
+    }
+
+    .admin-sidebar.show {
+        transform: translateX(0);
+        visibility: visible;
+    }
+
+    .sidebar-close {
+        display: grid;
+    }
+
+    .admin-main {
+        margin-left: 0;
+    }
+
+    .sidebar-overlay.show {
+        display: block;
+
+        position: fixed;
+        inset: 0;
+        z-index: 1040;
+
+        background: #0c263e85;
+
+        animation: hienoverlay .2s ease-out;
+    }
+
+    body.sidebar-mobile-open {
+        overflow: hidden;
+    }
+
+    .admin-header,
+    .admin-breadcrumb {
+        padding-left: 14px;
+        padding-right: 14px;
+    }
+
+    .admin-content {
+        padding: 17px 14px;
+    }
+
+}
+
+/* ==============================
+   RESPONSIVE MOBILE
+================================ */
+
+@media (max-width: 575.98px) {
+
+    :root {
+        --header-height: 58px;
+    }
+
+    .admin-header {
+        gap: 8px;
+        padding: 8px 10px;
+    }
+
+    .header-left,
+    .header-right {
+        gap: 7px;
+    }
+
+    .header-title {
+        font-size: 13px;
+
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .header-divider,
+    .user-info {
+        display: none;
+    }
+
+    .user-avatar {
+        flex-basis: 32px;
+
+        width: 32px;
+        height: 32px;
+    }
+
+    .admin-logout {
+        padding: 7px 9px;
+    }
+
+    .admin-breadcrumb {
+        padding: 9px 12px;
+        font-size: 12px;
+    }
+
+    .admin-content {
+        padding: 14px 10px;
+    }
+
+    .admin-content :where(.form-control, .form-select) {
+        font-size: 16px;
+    }
+
+}
+
+/* ==============================
+   ANIMATION
+================================ */
+
+@keyframes hienoverlay {
+
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+
+}
+
+/* Ho tro nguoi dung han che chuyen dong */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .admin-sidebar,
+    .admin-main,
+    .sidebar-link,
+    .sidebar-link>i,
+    .sidebar-toggle,
+    .sidebar-overlay {
+        animation: none !important;
+        transition: none !important;
+    }
+
+}
