@@ -1,0 +1,613 @@
+/* Bo cuc chung cua thanh toan va xac nhan don */
+.tt-wrap,
+.tc-container {
+    width: min(1200px, calc(100% - 48px));
+    margin: 24px auto 60px;
+    color: #143b58;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.tt-heading,
+.tc-heading {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: radial-gradient(ellipse at top right, #b5edf8, transparent 65%), linear-gradient(120deg, #fff, #e9f7ff);
+    border: 1px solid #c9e7f4;
+    border-radius: 20px;
+    padding: 22px 26px;
+    margin-bottom: 22px;
+    box-shadow: 0 8px 25px #087ac412;
+}
+
+.tt-heading::after,
+.tc-heading::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: -52px;
+    right: 6%;
+    width: 185px;
+    height: 185px;
+    border: 1px solid #fff;
+    border-radius: 50%;
+    box-shadow: 0 0 0 22px #ffffff38,
+        0 0 0 48px #ffffff19;
+    pointer-events: none;
+    animation: bongthanhtoan 6s ease-in-out infinite;
+}
+
+.tt-heading h1,
+.tc-heading h1 {
+    margin: 0 0 6px;
+    font-size: clamp(24px, 3vw, 34px);
+    letter-spacing: -.035em;
+    line-height: 1.35;
+    color: #12476b;
+}
+
+.tt-duongdan {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    font-size: 12px;
+    color: #586f82;
+}
+
+.tt-duongdan a {
+    color: #075b98;
+    font-weight: 700;
+}
+
+.tt-duongdan a:hover {
+    text-decoration: underline;
+}
+
+.tt-muted,
+.tc-muted {
+    color: #5b7182;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.tt-heading p,
+.tc-heading p {
+    margin: 0;
+}
+
+.tt-grid,
+.tc-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+}
+
+.tt-grid>div,
+.tc-layout>div {
+    min-width: 0;
+}
+
+.tt-card,
+.tc-card {
+    background: #fff;
+    border: 1px solid #dbe9f3;
+    border-radius: 20px;
+    padding: 22px;
+    min-width: 0;
+    box-shadow: 0 7px 24px #143b580c;
+    animation: hienthanhtoan .45s ease-out both;
+}
+
+.tt-card+.tt-card {
+    margin-top: 20px;
+    animation-delay: .07s;
+}
+
+.tt-grid>div:nth-child(2) .tt-card,
+.tc-card:nth-child(2) {
+    animation-delay: .1s;
+}
+
+.tt-card h2,
+.tc-card h2 {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 19px;
+    line-height: 1.4;
+    padding-bottom: 13px;
+    margin: 0 0 16px;
+    border-bottom: 1px solid #e3edf5;
+    color: #12476b;
+}
+
+.tt-icon {
+    flex: 0 0 33px;
+    width: 33px;
+    height: 33px;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    background: #e5f5ff;
+    color: #086cae;
+    font-size: 18px;
+}
+
+/* Thong tin nhan hang */
+.tt-field {
+    margin-bottom: 15px;
+}
+
+.tt-field:last-child {
+    margin-bottom: 0;
+}
+
+.tt-field label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 700;
+    font-size: 13px;
+}
+
+.tt-field input,
+.tt-field select,
+.tt-field textarea {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    display: block;
+    border: 1px solid #c9dce9;
+    border-radius: 11px;
+    background: #f9fcff;
+    padding: 11px 12px;
+    min-height: 44px;
+    font: inherit;
+    color: #143b58;
+    transition: border-color .2s,
+        box-shadow .2s,
+        background .2s;
+}
+
+.tt-field textarea {
+    min-height: 82px;
+    resize: vertical;
+}
+
+.tt-field input:focus,
+.tt-field select:focus,
+.tt-field textarea:focus {
+    background: #fff;
+    border-color: #087ac4;
+    outline: none;
+    box-shadow: 0 0 0 4px #087ac426;
+}
+
+.tt-alert,
+.tc-notice {
+    background: #eaf6ff;
+    border: 1px solid #c6e5f8;
+    border-left: 4px solid #1685c6;
+    border-radius: 12px;
+    padding: 12px 14px;
+    color: #15557c;
+    font-size: 13px;
+    line-height: 1.65;
+    margin: 14px 0;
+}
+
+.tt-loi,
+.tc-error {
+    background: #fff1f2;
+    border-color: #f1b8c2;
+    color: #a71939;
+}
+
+.tt-loi-chu {
+    color: #a71939;
+}
+
+/* Tom tat don hang */
+.tt-product {
+    display: grid;
+    gap: 3px;
+    padding: 12px 14px;
+    margin-bottom: 8px;
+    background: #f5faff;
+    border: 1px solid #e4edf5;
+    border-radius: 12px;
+    transition: background .2s, border-color .2s;
+}
+
+.tt-product:hover {
+    border-color: #a6d8ee;
+    background: #eaf7ff;
+}
+
+.tt-product small {
+    color: #5b7182;
+    font-size: 12px;
+}
+
+.tt-quatang {
+    background: linear-gradient(135deg, #fff8df, #fffdf5);
+    border-color: #f1d48b;
+    color: #865411;
+}
+
+.tt-quatang small {
+    color: #755b35;
+}
+
+.tt-card .tt-tieude-phu {
+    font-size: 16px;
+    margin-top: 20px;
+}
+
+.tt-row,
+.tc-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 11px 0;
+    border-bottom: 1px solid #e7eff5;
+}
+
+.tt-row>span,
+.tc-row>span {
+    flex: 1;
+    color: #5b7182;
+}
+
+.tt-row>strong,
+.tc-row>strong {
+    min-width: 0;
+    max-width: 60%;
+    text-align: right;
+}
+
+.tt-tongtien,
+.tc-total {
+    margin-top: 14px;
+    padding: 16px;
+    border: 1px solid #c4e7f5;
+    border-radius: 14px;
+    background: linear-gradient(120deg, #e9f9ff, #f2fbff);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+}
+
+.tt-tongtien>span,
+.tc-total>span {
+    color: #12476b;
+    font-weight: 700;
+}
+
+.tt-total,
+.tc-total>strong {
+    font-size: clamp(19px, 2.5vw, 25px);
+    color: #075f99;
+    font-weight: 800;
+    line-height: 1.4;
+}
+
+.tt-tongtien>strong {
+    max-width: 100%;
+}
+
+.tc-nhan-tong {
+    font-size: 14px;
+}
+
+/* Nut dat hang */
+.tt-submit,
+.tc-home {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 48px;
+    border: 0;
+    border-radius: 12px;
+    padding: 12px 15px;
+    background: linear-gradient(120deg, #087ac4, #087d9a);
+    color: #fff;
+    font: inherit;
+    font-weight: 800;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    box-shadow: 0 7px 18px #087ac42b;
+    transition: transform .2s, box-shadow .2s;
+}
+
+.tt-submit:not(:disabled):hover,
+.tc-home:hover {
+    color: #fff;
+    transform: translateY(-2px);
+    box-shadow: 0 10px 23px #087ac44a;
+}
+
+.tt-submit:not(:disabled)::after,
+.tc-home::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: linear-gradient(110deg,
+            transparent 35%,
+            #ffffff35 50%,
+            transparent 65%);
+    transform: translateX(-110%);
+    animation: sangthanhtoan 4s ease-in-out 3;
+    pointer-events: none;
+}
+
+.tt-submit:disabled {
+    background: #d8e5ee;
+    color: #506576;
+    box-shadow: none;
+    cursor: not-allowed;
+}
+
+.tt-back {
+    display: block;
+    padding: 12px 0 0;
+    text-align: center;
+    color: #075b98;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.tt-back:hover {
+    text-decoration: underline;
+}
+
+/* Trang xac nhan va thanh toan QR */
+.tc-heading {
+    text-align: center;
+}
+
+.tc-bieutuong {
+    display: grid;
+    place-items: center;
+    width: 58px;
+    height: 58px;
+    margin: 0 auto 10px;
+    border-radius: 50%;
+    background: #e1f3ff;
+    color: #075f99;
+    font-size: 30px;
+    font-weight: 800;
+    box-shadow: 0 0 0 7px #bce5f74f;
+    animation: hienthanhtoan .45s ease-out both;
+}
+
+.tc-section-title {
+    margin: 20px 0 4px;
+    font-weight: 800;
+    font-size: 16px;
+    color: #12476b;
+}
+
+.tc-ghichu {
+    margin-top: 16px;
+}
+
+.tc-home {
+    margin-top: 20px;
+}
+
+.tc-success {
+    color: #166534;
+    background: #ecfdf3;
+    border-color: #94d8ad;
+}
+
+.tc-info {
+    color: #15557c;
+    background: #eaf6ff;
+}
+
+.tc-giua {
+    text-align: center;
+}
+
+.tc-dau-check {
+    font-size: 40px;
+}
+
+.tc-card .tc-tieude-thanhcong {
+    display: block;
+    border: 0;
+    padding: 0;
+    color: #166534;
+    margin: 6px 0;
+}
+
+.tc-chu-thanhcong {
+    color: #166534;
+}
+
+.tc-khongle {
+    margin-bottom: 0;
+}
+
+.tc-chuthongbao {
+    margin: 6px 0 0;
+}
+
+/* Hieu ung cho xac nhan thanh toan */
+.tc-chothanhtoan>strong::before {
+    content: "";
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #1685c6;
+    margin-right: 8px;
+    animation: chothanhtoan 1.8s ease-in-out infinite;
+}
+
+.tc-qr-area {
+    text-align: center;
+    padding: 15px;
+    background: #f5faff;
+    border: 1px solid #dbe9f3;
+    border-radius: 16px;
+}
+
+.tc-qr-area img {
+    display: block;
+    width: min(100%, 290px);
+    height: auto;
+    margin: 0 auto;
+    background: #fff;
+}
+
+.tc-transfer-content {
+    text-align: center;
+    margin: 15px 0;
+    padding: 14px;
+    background: #f5faff;
+    border: 1px dashed #9bc7df;
+    border-radius: 12px;
+}
+
+.tc-transfer-content strong {
+    display: block;
+    margin-top: 5px;
+    font-size: 17px;
+    color: #075f99;
+}
+
+/* Hieu ung */
+@keyframes hienthanhtoan {
+    from {
+        opacity: 0;
+        transform: translateY(9px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes bongthanhtoan {
+
+    0%,
+    100% {
+        transform: translate(0, 0);
+    }
+
+    50% {
+        transform: translate(-15px, 12px);
+    }
+}
+
+@keyframes sangthanhtoan {
+
+    0%,
+    65% {
+        transform: translateX(-110%);
+    }
+
+    95%,
+    100% {
+        transform: translateX(110%);
+    }
+}
+
+@keyframes chothanhtoan {
+
+    0%,
+    100% {
+        box-shadow: 0 0 0 0 #1685c644;
+    }
+
+    50% {
+        box-shadow: 0 0 0 5px #1685c622;
+    }
+}
+
+/* Responsive tablet */
+@media (max-width: 900px) {
+
+    .tt-grid,
+    .tc-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* Responsive dien thoai */
+@media (max-width: 560px) {
+
+    .tt-wrap,
+    .tc-container {
+        width: calc(100% - 24px);
+        margin: 16px auto 35px;
+    }
+
+    .tt-heading,
+    .tc-heading {
+        padding: 17px 15px;
+        border-radius: 15px;
+    }
+
+    .tt-card,
+    .tc-card {
+        padding: 15px;
+        border-radius: 15px;
+    }
+
+    .tt-card h2,
+    .tc-card h2 {
+        font-size: 17px;
+    }
+
+    .tt-field input,
+    .tt-field select,
+    .tt-field textarea {
+        font-size: 16px;
+    }
+
+    .tt-row,
+    .tc-row {
+        gap: 8px;
+        font-size: 13px;
+    }
+
+    .tt-tongtien,
+    .tc-total {
+        padding: 12px;
+    }
+
+    .tt-tongtien>span {
+        flex-basis: 100%;
+    }
+}
+
+/* Ho tro nguoi dung han che chuyen dong */
+@media (prefers-reduced-motion: reduce) {
+
+    .tt-wrap *,
+    .tt-wrap *::before,
+    .tt-wrap *::after,
+    .tc-container *,
+    .tc-container *::before,
+    .tc-container *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}
