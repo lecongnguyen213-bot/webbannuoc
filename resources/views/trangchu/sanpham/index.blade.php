@@ -305,7 +305,7 @@
                                         <input type="number"
                                                name="so_luong"
                                                class="product-quantity"
-                                               value="1"
+                                               value="0"
                                                min="1"
                                                max="100"
                                                step="1"

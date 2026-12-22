@@ -1,0 +1,771 @@
+/* ==============================
+   GIO HANG
+================================= */
+
+.giohang {
+    padding: 24px 0 60px;
+    color: #143b58;
+}
+
+/* Tieu de */
+
+.tieudegiohang {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+
+    margin-bottom: 20px;
+    padding: 22px 25px;
+
+    border: 1px solid #c9eaf6;
+    border-radius: 20px;
+
+    background:
+        radial-gradient(ellipse at 100% 0%,
+            #a8eaf770,
+            transparent 50%),
+        linear-gradient(120deg, #fff, #e9f7ff);
+
+    box-shadow: 0 8px 20px #087ac412;
+}
+
+.duongdangiohang {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #64778a;
+    font-size: 12px;
+    margin-bottom: 8px;
+}
+
+.duongdangiohang a {
+    color: #087ac4;
+    font-weight: 700;
+}
+
+.tieudegiohang h1 {
+    font-size: clamp(25px, 3vw, 36px);
+    line-height: 1.3;
+    letter-spacing: -.03em;
+    margin: 0 0 6px;
+}
+
+.tieudegiohang p {
+    color: #64778a;
+    font-size: 14px;
+    margin: 0;
+}
+
+.soluonggiohang {
+    color: #075b98;
+    border: 1px solid #cae7f5;
+    border-radius: 30px;
+    padding: 7px 13px;
+    background: #fff;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+/* ==============================
+   THONG BAO
+================================= */
+
+.thongbaogiohang {
+    padding: 13px 16px;
+    border: 1px solid;
+    border-left-width: 4px;
+    border-radius: 12px;
+    margin-bottom: 14px;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+    animation: hiengiohang .4s ease-out;
+}
+
+.thongbaogiohang ul {
+    margin: 8px 0;
+    padding-left: 20px;
+}
+
+.thongbaothanhcong {
+    background: #ecfdf3;
+    border-color: #92d7ad;
+    color: #166534;
+}
+
+.thongbaoloi {
+    background: #fff1f2;
+    border-color: #f8aebc;
+    color: #a7193b;
+}
+
+.thongbaocanhbao {
+    background: #fff8e6;
+    border-color: #efcb78;
+    color: #854d0e;
+}
+
+/* ==============================
+   BO CUC GIO HANG
+================================= */
+
+.bocucgiohang {
+    display: grid;
+    grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+}
+
+.khunggiohang {
+    min-width: 0;
+    padding: 20px;
+    background: #fff;
+    border: 1px solid #dce9f4;
+    border-radius: 20px;
+    box-shadow: 0 7px 24px #143b580c;
+    animation: hiengiohang .5s ease-out;
+}
+
+.tieudekhung {
+    font-size: 19px;
+    line-height: 1.4;
+    margin: 0 0 15px;
+    padding-bottom: 13px;
+    border-bottom: 1px solid #e3edf5;
+}
+
+/* ==============================
+   SAN PHAM TRONG GIO
+================================= */
+
+.hangsanpham {
+    display: grid;
+    grid-template-columns: 100px minmax(0, 1fr);
+    gap: 15px;
+    padding: 15px 0;
+    align-items: start;
+
+    border-bottom: 1px solid #e7eff5;
+
+    transition: background .25s;
+}
+
+/* Hinh anh */
+
+.anhgiohang {
+    position: relative;
+    min-width: 0;
+    overflow: hidden;
+    width: 100%;
+    aspect-ratio: 1;
+
+    border-radius: 13px;
+
+    background: linear-gradient(135deg,
+            #f0f9ff,
+            #e4f5fc);
+
+    display: grid;
+    place-items: center;
+
+    border: 1px solid #e0edf5;
+}
+
+.anhgiohang img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    padding: 7px;
+    transition: transform .3s;
+}
+
+.anhgiohang>span {
+    font-size: 40px;
+}
+
+/* Thong tin san pham */
+
+.thongtinsanphamgio {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.thuonghieugio {
+    display: block;
+    font-weight: 800;
+    color: #087ac4;
+    text-transform: uppercase;
+    font-size: 11px;
+    letter-spacing: .04em;
+}
+
+.thongtinsanphamgio h3 {
+    font-size: 16px;
+    margin: 3px 0 5px;
+    line-height: 1.4;
+}
+
+.thongsogio {
+    color: #64778a;
+    font-size: 12px;
+}
+
+.dongiagio {
+    font-weight: 800;
+    color: #c5254d;
+    font-size: 14px;
+    margin: 5px 0;
+}
+
+/* ==============================
+   CAP NHAT SO LUONG
+================================= */
+
+.thaotacgio {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.formcapnhat {
+    display: flex;
+    align-items: stretch;
+    gap: 6px;
+    margin: 0;
+}
+
+.soluongcapnhat {
+    width: 68px;
+    min-width: 0;
+    min-height: 37px;
+
+    padding: 6px 4px;
+
+    background: #f7fcff;
+    color: #143b58;
+
+    border: 1px solid #c6dce9;
+    border-radius: 9px;
+
+    text-align: center;
+    font-weight: 700;
+    font-size: 14px;
+}
+
+.nutcapnhat,
+.nutxoa,
+.nutcapnhatvo {
+    border: 0;
+    border-radius: 9px;
+    padding: 8px 12px;
+    min-height: 37px;
+
+    font: inherit;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+
+    transition:
+        background .2s,
+        transform .2s,
+        box-shadow .2s;
+}
+
+.nutcapnhat,
+.nutcapnhatvo {
+    background: #087ac4;
+    color: #fff;
+}
+
+.nutxoa {
+    background: #fff1f2;
+    color: #b42347;
+    border: 1px solid #f7d1d9;
+}
+
+.thanhtiengio {
+    margin-left: auto;
+    color: #c5254d;
+    font-size: 17px;
+    overflow-wrap: anywhere;
+}
+
+/* ==============================
+   KHAI BAO VO BINH
+================================= */
+
+.khungvobinh {
+    margin-top: 20px;
+    padding: 16px;
+
+    background: linear-gradient(120deg,
+            #ecfaf6,
+            #fff);
+
+    border: 1px solid #bbdfd0;
+    border-radius: 14px;
+}
+
+.khungvobinh h3 {
+    font-size: 16px;
+    margin: 0 0 7px;
+    color: #156849;
+}
+
+.khungvobinh p {
+    color: #526f63;
+    font-size: 12px;
+    margin: 0 0 12px;
+    line-height: 1.6;
+}
+
+.hangvobinh {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 75px auto;
+    gap: 12px;
+    align-items: center;
+    padding: 12px 0;
+
+    border-top: 1px solid #d9eae4;
+
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.hangvobinh label {
+    font-weight: 700;
+}
+
+.hangvobinh small {
+    display: block;
+    color: #64778a;
+    font-weight: 400;
+    font-size: 11px;
+}
+
+.hangvobinh>strong {
+    color: #156849;
+    text-align: right;
+}
+
+.nhapvobinh {
+    text-align: center;
+}
+
+.nhapvobinh input {
+    width: 100%;
+}
+
+.nutcapnhatvo {
+    margin-top: 10px;
+    background: #18764e;
+}
+
+/* ==============================
+   QUA TANG KHUYEN MAI
+================================= */
+
+.hangquatang {
+    margin-top: 17px;
+    padding: 13px;
+
+    border: 1px solid #efd48f;
+    border-radius: 14px;
+
+    background: linear-gradient(120deg,
+            #fff7d9,
+            #fffdfa);
+
+    animation: sangquatang 2.5s ease-in-out 4;
+}
+
+.nhanquatang {
+    display: inline-block;
+    color: #754607;
+    font-size: 11px;
+    font-weight: 800;
+    margin-bottom: 5px;
+}
+
+.giaquatang {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 6px 0;
+    font-size: 13px;
+}
+
+.giaquatang del {
+    color: #64778a;
+}
+
+.giaquatang strong,
+.soluongquatang {
+    color: #197445;
+}
+
+.soluongquatang {
+    font-size: 13px;
+    margin-bottom: 4px;
+}
+
+/* ==============================
+   TOM TAT DON HANG
+================================= */
+
+.tomtatgiohang {
+    animation-delay: .07s;
+}
+
+.noidungtomtat {
+    min-width: 0;
+}
+
+.hangtomtat {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 10px;
+    padding: 10px 0;
+
+    border-bottom: 1px solid #e7eff5;
+
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.hangtomtat small {
+    display: block;
+    margin-top: 3px;
+    color: #64778a;
+}
+
+.hangtomtat>strong,
+.hangtomtat>div:last-child {
+    text-align: right;
+}
+
+.tomtatquatang {
+    color: #197445;
+}
+
+.tomtatquatang del {
+    display: block;
+    color: #64778a;
+    font-size: 12px;
+}
+
+/* Tien coc, phi ship, giam gia */
+
+.hangtien {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+
+    font-size: 13px;
+    margin-top: 13px;
+    overflow-wrap: anywhere;
+}
+
+.hangtien> :last-child {
+    text-align: right;
+}
+
+.giamgiagio,
+.mienphiship {
+    color: #197445;
+}
+
+.tongtruocgiam {
+    color: #64778a;
+}
+
+/* Tong thanh toan */
+
+.tongthanhtoan {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 7px;
+
+    border-top: 1px solid #dbe9f4;
+
+    margin-top: 16px;
+    padding: 15px 0 6px;
+
+    font-weight: 800;
+    font-size: 15px;
+}
+
+.tongthanhtoan strong {
+    color: #c5254d;
+    font-size: clamp(20px, 2vw, 27px);
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+
+.tongthanhtoan small {
+    color: #64778a;
+    display: block;
+    font-size: 12px;
+    text-align: right;
+}
+
+.luuygio {
+    color: #64778a;
+    font-size: 12px;
+    line-height: 1.6;
+    margin: 9px 0;
+}
+
+/* ==============================
+   NUT DAT HANG
+================================= */
+
+.nutdathang {
+    display: block;
+    text-align: center;
+    overflow: hidden;
+    position: relative;
+    isolation: isolate;
+
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-top: 16px;
+
+    color: #fff;
+
+    background: linear-gradient(110deg,
+            #087ac4,
+            #0785a4);
+
+    font-size: 14px;
+    font-weight: 800;
+
+    box-shadow: 0 6px 17px #087ac42d;
+
+    transition: transform .25s, box-shadow .25s;
+}
+
+.nutdathang::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+
+    background: linear-gradient(115deg,
+            transparent 30%,
+            #ffffff38 50%,
+            transparent 70%);
+
+    transform: translateX(-120%);
+
+    animation: sangnutgio 4s .5s ease-in-out 3;
+}
+
+.nuttieptuc {
+    display: block;
+    text-align: center;
+    margin-top: 12px;
+    color: #087ac4;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+/* ==============================
+   GIO HANG TRONG
+================================= */
+
+.giotrong {
+    text-align: center;
+    padding: 50px 20px;
+}
+
+.bieutuonggiotrong {
+    display: inline-grid;
+    place-items: center;
+    width: 88px;
+    height: 88px;
+
+    background: #eaf7ff;
+    border-radius: 50%;
+
+    font-size: 43px;
+}
+
+.giotrong h2 {
+    font-size: 22px;
+    margin: 16px 0 7px;
+}
+
+.giotrong p {
+    color: #64778a;
+    margin: 0;
+    font-size: 14px;
+}
+
+.giotrong .nutdathang {
+    display: inline-block;
+}
+
+/* ==============================
+   ANIMATION
+================================= */
+
+@keyframes hiengiohang {
+
+    from {
+        opacity: .4;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+}
+
+@keyframes sangquatang {
+
+    0%,
+    100% {
+        box-shadow: 0 0 0 #ffda7300;
+    }
+
+    50% {
+        box-shadow: 0 0 16px #ffda7366;
+    }
+
+}
+
+@keyframes sangnutgio {
+
+    0%,
+    25% {
+        transform: translateX(-120%);
+    }
+
+    55%,
+    100% {
+        transform: translateX(120%);
+    }
+
+}
+
+/* ==============================
+   HOVER
+================================= */
+
+@media (hover: hover) and (pointer: fine) {
+
+    .hangsanpham:hover .anhgiohang img {
+        transform: scale(1.06);
+    }
+
+    .nutcapnhat:hover,
+    .nutcapnhatvo:hover {
+        filter: brightness(.93);
+        transform: translateY(-2px);
+    }
+
+    .nutxoa:hover {
+        background: #ffe2e8;
+    }
+
+    .nutdathang:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 9px 22px #087ac44b;
+    }
+
+    .nuttieptuc:hover {
+        color: #075b98;
+    }
+
+}
+
+/* ==============================
+   RESPONSIVE TABLET
+================================= */
+
+@media (max-width: 1000px) {
+
+    .bocucgiohang {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 15px;
+    }
+
+}
+
+/* ==============================
+   RESPONSIVE MOBILE
+================================= */
+
+@media (max-width: 520px) {
+
+    .giohang {
+        padding-top: 15px;
+    }
+
+    .tieudegiohang {
+        padding: 17px;
+    }
+
+    .khunggiohang {
+        padding: 13px;
+        border-radius: 15px;
+    }
+
+    .hangsanpham {
+        grid-template-columns: 72px minmax(0, 1fr);
+        gap: 10px;
+    }
+
+    .thongtinsanphamgio h3 {
+        font-size: 14px;
+    }
+
+    .thanhtiengio {
+        width: 100%;
+        margin-left: 0;
+    }
+
+    .soluongcapnhat {
+        width: 60px;
+        font-size: 16px;
+    }
+
+    .hangvobinh {
+        grid-template-columns: minmax(0, 1fr) 66px;
+        gap: 8px;
+    }
+
+    .hangvobinh>strong {
+        grid-column: 1/-1;
+    }
+
+    .tongthanhtoan small {
+        text-align: left;
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .giohang *,
+    .giohang *::before,
+    .giohang *::after {
+
+        animation: none !important;
+        transition: none !important;
+
+    }
+
+}

@@ -1,0 +1,411 @@
+/* ==============================
+   CHI TIET SAN PHAM
+================================= */
+
+.chitietsanpham {
+    --home-ink: #143b58;
+    padding: 24px 0 56px;
+    color: #143b58;
+}
+
+.duongdanchitiet {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 13px;
+    color: #64778a;
+    margin-bottom: 18px;
+    overflow-wrap: anywhere;
+}
+
+.duongdanchitiet a {
+    color: #087ac4;
+    font-weight: 700;
+}
+
+.khungchitiet {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+    gap: 26px;
+    align-items: stretch;
+}
+
+/* Hinh anh san pham */
+
+.anhchitiet {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    min-width: 0;
+
+    display: grid;
+    place-items: center;
+
+    min-height: 390px;
+    padding: 32px;
+
+    background: radial-gradient(ellipse at 50% 40%,
+            #fff,
+            #e7f6ff 80%);
+
+    border: 1px solid #d6e9f5;
+    border-radius: 24px;
+
+    box-shadow: 0 10px 28px #075b9810;
+
+    animation: home-reveal .55s ease-out;
+}
+
+.anhchitiet img {
+    display: block;
+    width: 100%;
+    max-height: 430px;
+    object-fit: contain;
+    transition: transform .45s ease;
+}
+
+.anhtrongchitiet {
+    font-size: 90px;
+}
+
+.anhchitiet::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+
+    background: linear-gradient(115deg,
+            transparent 30%,
+            #ffffff66 50%,
+            transparent 70%);
+
+    transform: translateX(-120%);
+}
+
+.nhankhuyenmaichitiet {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    z-index: 2;
+
+    max-width: calc(100% - 32px);
+    overflow-wrap: anywhere;
+
+    color: #fff;
+    background: linear-gradient(110deg, #c5224e, #e34866);
+
+    border-radius: 10px;
+    padding: 8px 13px;
+    font-size: 13px;
+    font-weight: 800;
+
+    box-shadow: 0 5px 15px #c5224e30;
+}
+
+/* Thong tin san pham */
+
+.thongtinchitiet {
+    min-width: 0;
+    background: #fff;
+    border: 1px solid #dce9f4;
+    border-radius: 24px;
+    padding: clamp(20px, 2.8vw, 36px);
+    box-shadow: 0 8px 28px #143b580c;
+
+    animation: home-reveal .55s .1s ease-out both;
+}
+
+.thuonghieuchitiet {
+    color: #087ac4;
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+}
+
+.thongtinchitiet h1 {
+    margin: 5px 0 18px;
+    font-size: clamp(25px, 2.6vw, 36px);
+    line-height: 1.3;
+    letter-spacing: -.025em;
+    overflow-wrap: anywhere;
+}
+
+/* Khuyen mai */
+
+.khuyenmaichitiet {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    padding: 11px 14px;
+    border: 1px solid #f1d384;
+    border-radius: 13px;
+    margin-bottom: 15px;
+
+    background: linear-gradient(110deg,
+            #fff4cf,
+            #ffdc83,
+            #fff1c2);
+
+    color: #714000;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+
+    animation: promo-offer-glow 2.6s ease-in-out 5;
+}
+
+.khuyenmaichitiet>span {
+    font-size: 21px;
+}
+
+.khuyenmaichitiet small {
+    display: block;
+    color: #80531b;
+}
+
+.khuyenmaichitiet::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    pointer-events: none;
+
+    background: linear-gradient(110deg,
+            transparent 28%,
+            #ffffffa6 49%,
+            transparent 68%);
+
+    transform: translateX(-120%);
+    animation: promo-sweep 4s .5s ease-in-out 4;
+}
+
+/* Gia ban */
+
+.giachitiet {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+
+    background: #f2f9ff;
+    border: 1px solid #d9eaf5;
+    border-radius: 15px;
+
+    padding: 15px 18px;
+    margin-bottom: 16px;
+}
+
+.nhangia {
+    color: #64778a;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.giachitiet del {
+    color: #64778a;
+    font-size: 14px;
+}
+
+.giachitiet strong {
+    color: #c5254d;
+    font-size: clamp(25px, 3vw, 36px);
+    line-height: 1.28;
+    overflow-wrap: anywhere;
+}
+
+.tietkiemchitiet {
+    color: #197445;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+/* Thong so san pham */
+
+.thongsosanpham {
+    margin: 0 0 17px;
+}
+
+.thongsosanpham>div {
+    display: grid;
+    grid-template-columns: minmax(85px, .85fr) minmax(0, 1fr);
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid #e7eff6;
+    overflow-wrap: anywhere;
+    font-size: 13px;
+}
+
+.thongsosanpham dt {
+    color: #64778a;
+}
+
+.thongsosanpham dd {
+    margin: 0;
+    font-weight: 700;
+}
+
+.trangthaisanpham {
+    color: #197445;
+}
+
+.luuyvobinh {
+    color: #075b98;
+    background: #eaf6ff;
+    border-radius: 9px;
+    padding: 10px 12px;
+    font-size: 13px;
+    margin: 0 0 18px;
+}
+
+/* Nhap so luong */
+
+.nhansoluong {
+    display: block;
+    font-weight: 700;
+    font-size: 13px;
+    margin-bottom: 6px;
+}
+
+.chitietsanpham .formchitiet {
+    display: grid;
+    grid-template-columns: 94px minmax(0, 1fr);
+    gap: 10px;
+    align-items: stretch;
+    margin: 0;
+}
+
+.chitietsanpham .soluongchitiet {
+    min-height: 48px;
+    font-size: 16px;
+}
+
+.chitietsanpham .nutthemchitiet {
+    min-height: 48px;
+    font-size: 15px;
+    padding: 10px 12px;
+    background: linear-gradient(110deg, #087ac4, #0785a4);
+}
+
+.nutxemgio,
+.quaylaidanhmuc {
+    display: inline-flex;
+    color: #087ac4;
+    font-size: 14px;
+    font-weight: 700;
+    margin-top: 14px;
+    transition: color .2s, transform .2s;
+}
+
+/* Mo ta san pham */
+
+.motachitiet {
+    margin-top: 24px;
+    padding: clamp(18px, 3vw, 30px);
+    border: 1px solid #dce9f4;
+    border-radius: 20px;
+    background: #fff;
+    box-shadow: 0 6px 20px #143b5809;
+}
+
+.motachitiet h2 {
+    margin: 0 0 16px;
+    padding-bottom: 12px;
+    font-size: 22px;
+    border-bottom: 1px solid #e2edf5;
+}
+
+.noidungmota {
+    color: #475569;
+    font-size: 14px;
+    line-height: 1.9;
+    overflow-wrap: anywhere;
+}
+
+.motatrong {
+    color: #64778a;
+    margin: 0;
+}
+
+/* Hover */
+
+@media (hover: hover) and (pointer: fine) {
+
+    .anhchitiet:hover img {
+        transform: scale(1.06);
+    }
+
+    .anhchitiet:hover::after {
+        animation: product-shine .85s ease-out;
+    }
+
+    .chitietsanpham .nutthemchitiet:not(:disabled):hover {
+        box-shadow: 0 7px 20px #087ac444;
+        transform: translateY(-2px);
+    }
+
+    .nutxemgio:hover,
+    .quaylaidanhmuc:hover {
+        color: #075b98;
+        transform: translateX(3px);
+    }
+}
+
+/* Responsive */
+
+@media (max-width: 800px) {
+
+    .khungchitiet {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 15px;
+    }
+
+    .anhchitiet {
+        min-height: 260px;
+        padding: 18px;
+    }
+
+    .anhchitiet img {
+        max-height: 340px;
+    }
+}
+
+@media (max-width: 480px) {
+
+    .chitietsanpham {
+        padding-top: 15px;
+    }
+
+    .thongtinchitiet {
+        padding: 17px;
+        border-radius: 16px;
+    }
+
+    .anhchitiet {
+        border-radius: 16px;
+    }
+
+    .chitietsanpham .formchitiet {
+        grid-template-columns: 72px minmax(0, 1fr);
+        gap: 8px;
+    }
+
+    .chitietsanpham .nutthemchitiet {
+        font-size: 13px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .chitietsanpham *,
+    .chitietsanpham *::before,
+    .chitietsanpham *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}
