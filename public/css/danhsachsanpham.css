@@ -1,0 +1,475 @@
+/* ==============================
+   DANH SACH SAN PHAM
+================================= */
+
+.danhsachsanpham {
+    --home-ink: #143b58;
+    --home-shadow: 0 12px 30px rgba(10, 78, 121, .09);
+    padding: 24px 0 60px;
+}
+
+.danhsachsanpham *,
+.danhsachsanpham *::before,
+.danhsachsanpham *::after {
+    box-sizing: border-box;
+}
+
+/* ==============================
+   TIEU DE VA DUONG DAN
+================================= */
+
+.tieudedanhsach {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+
+    margin-bottom: 24px;
+    padding: 23px 26px;
+
+    border: 1px solid #c9eaf6;
+    border-radius: 20px;
+
+    background:
+        radial-gradient(ellipse at 100% 0%,
+            #a8eaf76b,
+            transparent 50%),
+        linear-gradient(120deg, #fff, #e9f7ff);
+
+    box-shadow: 0 8px 20px #087ac412;
+}
+
+.duongdan {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 9px;
+    font-size: 12px;
+    color: #64778a;
+    margin-bottom: 10px;
+}
+
+.duongdan a {
+    color: #087ac4;
+    font-weight: 700;
+}
+
+.tongsoluong {
+    color: #075b98;
+    background: #fff;
+    border: 1px solid #c9e6f4;
+    border-radius: 30px;
+    padding: 7px 13px;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* ==============================
+   BO CUC DANH SACH
+================================= */
+
+.bocucdanhsach {
+    display: grid;
+    grid-template-columns: 210px minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+}
+
+/* ==============================
+   DANH MUC BEN TRAI
+================================= */
+
+.khungdanhmuc {
+    min-width: 0;
+    padding: 17px 12px;
+
+    border: 1px solid #dce7f0;
+    border-radius: 16px;
+
+    background: #fff;
+
+    box-shadow: 0 5px 18px #123c5a0b;
+}
+
+.khungdanhmuc h2 {
+    color: #143b58;
+    font-size: 16px;
+    margin: 0 5px 13px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #e3edf5;
+}
+
+.danhmuc {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.mucdanhmuc {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 8px;
+    min-width: 0;
+
+    color: #38566b;
+
+    padding: 11px 10px;
+
+    border: 1px solid transparent;
+    border-radius: 10px;
+
+    font-size: 13px;
+    font-weight: 700;
+
+    overflow-wrap: anywhere;
+
+    transition:
+        background .25s,
+        color .25s,
+        transform .25s;
+}
+
+.mucdanhmuc.dangchon {
+    color: #fff;
+
+    background: linear-gradient(120deg,
+            #087ac4,
+            #067b9d);
+
+    box-shadow: 0 4px 10px #087ac427;
+}
+
+/* ==============================
+   NOI DUNG DANH SACH
+================================= */
+
+.noidungdanhsach {
+    min-width: 0;
+}
+
+/* ==============================
+   THANH CONG CU
+================================= */
+
+.thanhcongcu {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+
+    background: #fff;
+
+    border: 1px solid #dce7f0;
+    border-radius: 14px;
+
+    padding: 13px 16px;
+    margin-bottom: 16px;
+}
+
+.soluonghienthi {
+    color: #64778a;
+    font-size: 13px;
+    margin: 0;
+}
+
+.soluonghienthi strong {
+    color: #075b98;
+}
+
+/* ==============================
+   SAP XEP SAN PHAM
+================================= */
+
+.sapxep {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 13px;
+    color: #38566b;
+}
+
+.sapxep select {
+    min-width: 0;
+    max-width: 100%;
+
+    padding: 8px 10px;
+
+    border-radius: 9px;
+    border: 1px solid #cbdde9;
+
+    background: #fff;
+    color: #143b58;
+
+    font: inherit;
+    cursor: pointer;
+}
+
+/* ==============================
+   DANH SACH SAN PHAM 5 COT
+================================= */
+
+/* Tai su dung the san pham tu homepage.css */
+.danhsachsanpham .product-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
+}
+
+/* Hieu ung xuat hien lan luot */
+.danhsachsanpham .product-card {
+    animation: home-reveal .55s ease-out both;
+}
+
+.danhsachsanpham .product-card:nth-child(4n + 2) {
+    animation-delay: .06s;
+}
+
+.danhsachsanpham .product-card:nth-child(4n + 3) {
+    animation-delay: .12s;
+}
+
+.danhsachsanpham .product-card:nth-child(4n + 4) {
+    animation-delay: .18s;
+}
+
+/* Thu nho hinh anh */
+.danhsachsanpham .product-image {
+    height: clamp(140px, 12vw, 175px);
+}
+
+/* Thu nho khoang cach */
+.danhsachsanpham .product-body {
+    padding: 10px;
+}
+
+/* ==============================
+   NHAP SO LUONG VA GIO HANG
+================================= */
+
+.danhsachsanpham .form-them-gio-hang {
+    display: grid;
+
+    grid-template-columns:
+        minmax(44px, 50px) minmax(0, 1fr);
+
+    align-items: stretch;
+    gap: 5px;
+    margin: 0;
+}
+
+.danhsachsanpham .product-action {
+    font-size: 11px;
+}
+
+.danhsachsanpham .home-empty p {
+    margin: 8px 0;
+}
+
+/* ==============================
+   PHAN TRANG
+================================= */
+
+.phantrang {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+
+    gap: 7px;
+    margin-top: 24px;
+}
+
+.nuttrang {
+    display: inline-flex;
+
+    min-width: 36px;
+    min-height: 36px;
+
+    align-items: center;
+    justify-content: center;
+
+    padding: 7px 10px;
+
+    border: 1px solid #d4e6f2;
+    border-radius: 9px;
+
+    background: white;
+    color: #075b98;
+
+    font-size: 13px;
+    font-weight: 700;
+
+    transition:
+        transform .2s,
+        background .2s,
+        color .2s;
+}
+
+.nuttrang.dangchon {
+    background: #087ac4;
+    color: white;
+    border-color: #087ac4;
+}
+
+.nuttrang.vohieuhoa {
+    opacity: .45;
+    cursor: not-allowed;
+}
+
+/* ==============================
+   FOCUS
+================================= */
+
+.danhsachsanpham :where(a, button, input, select):focus-visible {
+    outline: 2px solid #42c8ef;
+    outline-offset: 2px;
+}
+
+/* ==============================
+   HIEU UNG HOVER
+================================= */
+
+@media (hover: hover) and (pointer: fine) {
+
+    .mucdanhmuc:not(.dangchon):hover {
+        background: #e9f7ff;
+        color: #075b98;
+        transform: translateX(3px);
+    }
+
+    a.nuttrang:hover {
+        background: #e7f6ff;
+        transform: translateY(-2px);
+    }
+
+}
+
+/* ==============================
+   RESPONSIVE - LAPTOP
+================================= */
+
+@media (max-width: 1200px) {
+
+    .bocucdanhsach {
+        grid-template-columns: 185px minmax(0, 1fr);
+        gap: 14px;
+    }
+
+    .danhsachsanpham .product-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+}
+
+/* ==============================
+   RESPONSIVE - TABLET
+================================= */
+
+@media (max-width: 1020px) {
+
+    .danhsachsanpham .product-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+}
+
+/* ==============================
+   RESPONSIVE - TABLET DOC
+================================= */
+
+@media (max-width: 800px) {
+
+    .danhsachsanpham {
+        padding-top: 16px;
+    }
+
+    .tieudedanhsach {
+        padding: 19px 16px;
+    }
+
+    .bocucdanhsach {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .danhmuc {
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+
+    .mucdanhmuc {
+        flex: 0 1 auto;
+    }
+
+    .danhsachsanpham .product-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+}
+
+/* ==============================
+   RESPONSIVE - DIEN THOAI
+================================= */
+
+@media (max-width: 600px) {
+
+    .danhsachsanpham .product-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .thanhcongcu {
+        padding: 12px;
+    }
+
+    .sapxep {
+        width: 100%;
+    }
+
+    .sapxep select {
+        flex: 1;
+        font-size: 16px;
+    }
+
+    .danhsachsanpham .product-image {
+        height: 145px;
+    }
+
+    .danhsachsanpham .product-quantity {
+        font-size: 16px;
+    }
+
+}
+
+/* ==============================
+   DIEN THOAI MAN HINH RAT NHO
+================================= */
+
+@media (max-width: 370px) {
+
+    .danhsachsanpham .product-grid {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+/* ==============================
+   GIAM CHUYEN DONG
+================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .danhsachsanpham *,
+    .danhsachsanpham *::before,
+    .danhsachsanpham *::after {
+
+        animation: none !important;
+        transition: none !important;
+
+    }
+
+}
