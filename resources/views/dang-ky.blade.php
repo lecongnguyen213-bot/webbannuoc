@@ -4,47 +4,31 @@
 
 @section('content')
 
-    {{-- Tieu de --}}
     <div class="xt-dautrang">
-
         <h1>Đăng ký tài khoản</h1>
-
         <p>Điền thông tin để tạo tài khoản mua hàng.</p>
-
     </div>
 
-    {{-- Thong bao loi --}}
     @if ($errors->any())
-
         <div class="xt-thongbao xt-loi" role="alert">
-
             @foreach ($errors->all() as $loi)
-
                 <div>{{ $loi }}</div>
-
             @endforeach
-
         </div>
-
     @endif
 
-    {{-- Form dang ky --}}
     <form
         class="xt-form"
         method="POST"
         action="{{ route('xu-ly-dang-ky') }}"
     >
-
         @csrf
 
         <div class="xt-luoi">
 
             {{-- Ho va ten --}}
             <div class="xt-truong">
-
-                <label for="name">
-                    Họ và tên
-                </label>
+                <label for="name">Họ và tên</label>
 
                 <input
                     type="text"
@@ -53,18 +37,15 @@
                     value="{{ old('name') }}"
                     placeholder="Nhập họ và tên"
                     autocomplete="name"
+                    maxlength="191"
                     required
                     autofocus
                 >
-
             </div>
 
             {{-- Email --}}
             <div class="xt-truong">
-
-                <label for="email">
-                    Email
-                </label>
+                <label for="email">Email</label>
 
                 <input
                     type="email"
@@ -73,42 +54,32 @@
                     value="{{ old('email') }}"
                     placeholder="Nhập email"
                     autocomplete="email"
+                    maxlength="191"
                     required
                 >
-
             </div>
 
             {{-- So dien thoai --}}
             <div class="xt-truong">
-
                 <label for="so_dien_thoai">
-
-                    Số điện thoại
-
-                    <small>(tùy chọn)</small>
-
+                    Số điện thoại <small>(tùy chọn)</small>
                 </label>
 
                 <input
-                    type="text"
+                    type="tel"
                     id="so_dien_thoai"
                     name="so_dien_thoai"
                     value="{{ old('so_dien_thoai') }}"
                     placeholder="Nhập số điện thoại"
                     autocomplete="tel"
+                    maxlength="20"
                 >
-
             </div>
 
             {{-- Dia chi --}}
             <div class="xt-truong">
-
                 <label for="dia_chi">
-
-                    Địa chỉ giao hàng
-
-                    <small>(tùy chọn)</small>
-
+                    Địa chỉ giao hàng <small>(tùy chọn)</small>
                 </label>
 
                 <input
@@ -118,16 +89,13 @@
                     value="{{ old('dia_chi') }}"
                     placeholder="Nhập địa chỉ"
                     autocomplete="street-address"
+                    maxlength="500"
                 >
-
             </div>
 
             {{-- Mat khau --}}
             <div class="xt-truong">
-
-                <label for="password">
-                    Mật khẩu
-                </label>
+                <label for="password">Mật khẩu</label>
 
                 <div class="xt-matkhau">
 
@@ -135,8 +103,10 @@
                         type="password"
                         id="password"
                         name="password"
-                        placeholder="Tối thiểu 6 ký tự"
+                        placeholder="Tối thiểu 8 ký tự"
                         autocomplete="new-password"
+                        minlength="8"
+                        maxlength="72"
                         required
                     >
 
@@ -153,7 +123,6 @@
                     </button>
 
                 </div>
-
             </div>
 
             {{-- Xac nhan mat khau --}}
@@ -171,6 +140,8 @@
                         name="password_confirmation"
                         placeholder="Nhập lại mật khẩu"
                         autocomplete="new-password"
+                        minlength="8"
+                        maxlength="72"
                         required
                     >
 
@@ -187,7 +158,6 @@
                     </button>
 
                 </div>
-
             </div>
 
         </div>
@@ -198,15 +168,12 @@
 
     </form>
 
-    {{-- Lien ket dang nhap --}}
     <div class="xt-lienket">
-
         Đã có tài khoản?
 
         <a href="{{ route('dang-nhap') }}">
             Đăng nhập ngay
         </a>
-
     </div>
 
 @endsection
