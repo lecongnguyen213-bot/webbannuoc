@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Services\ThanhToan\XuLyWebhookSePayService;
+use App\Services\ThanhToan\XuLyThanhToanOnlineSePayService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -14,75 +14,128 @@ class SePayWebhookController extends Controller
 {
     public function nhanWebhook(
         Request $request,
-        XuLyWebhookSePayService $xuLySePay
+        XuLyThanhToanOnlineSePayService $xuLySePay
     ): JsonResponse {
-        // 1. Kiểm tra API Key.
+
+        // Kiem tra API key.
         $apiKey = trim(
-            (string) config('services.sepay.webhook_api_key', '')
+            (string) config(
+                'services.sepay.webhook_api_key',
+                ''
+            )
         );
 
         if ($apiKey === '') {
+
             return response()->json([
                 'success' => false,
                 'message' => 'Webhook chưa được cấu hình.',
             ], 503);
         }
 
-        // 2. Xác thực Authorization: Apikey {API_KEY}
+        // Kiem tra Authorization.
         $authorization = trim(
-            (string) $request->header('Authorization', '')
+            (string) $request->header(
+                'Authorization',
+                ''
+            )
         );
 
-        if (!preg_match('/^Apikey\s+(.+)$/i', $authorization, $matches)) {
+        if (
+            !preg_match(
+                '/^Apikey\s+(.+)$/i',
+                $authorization,
+                $matches
+            )
+            || !hash_equals(
+                $apiKey,
+                trim($matches[1])
+            )
+        ) {
             return response()->json([
                 'success' => false,
                 'message' => 'Không được phép truy cập.',
             ], 401);
         }
 
-        if (!hash_equals($apiKey, trim($matches[1]))) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Không được phép truy cập.',
-            ], 401);
-        }
-
-        // 3. Chỉ chấp nhận JSON.
+        // Chi chap nhan JSON.
         if (!$request->isJson()) {
+
             return response()->json([
                 'success' => false,
                 'message' => 'Yêu cầu phải sử dụng JSON.',
             ], 415);
         }
 
-        // 4. Kiểm tra dữ liệu SePay.
-        $validator = Validator::make($request->all(), [
-            'id' => ['required', 'integer', 'min:1'],
-            'gateway' => ['required', 'string', 'max:50'],
-            'transactionDate' => ['required', 'string', 'max:50'],
-            'accountNumber' => ['required', 'string', 'max:50'],
-            'code' => ['nullable', 'string', 'max:100'],
-            'content' => ['required', 'string', 'max:2000'],
-            'transferType' => ['required', 'in:in,out'],
-            'transferAmount' => [
-                'required',
-                'numeric',
-                'gt:0',
-                'decimal:0,2',
-            ],
-            'referenceCode' => [
-                'nullable',
-                'string',
-                'max:100',
-            ],
-            'description' => [
-                'nullable',
-                'string',
-                'max:5000',
-            ],
-        ]);
+        // Kiem tra payload SePay.
+        $validator = Validator::make(
+            $request->all(),
+            [
+                'id' => [
+                    'required',
+                    'integer',
+                    'min:1',
+                ],
+
+                'gateway' => [
+                    'required',
+                    'string',
+                    'max:50',
+                ],
+
+                'transactionDate' => [
+                    'required',
+                    'string',
+                    'max:50',
+                ],
+
+                'accountNumber' => [
+                    'required',
+                    'string',
+                    'max:50',
+                ],
+
+                'code' => [
+                    'nullable',
+                    'string',
+                    'max:100',
+                ],
+
+                'content' => [
+                    'required',
+                    'string',
+                    'max:2000',
+                ],
+
+                'transferType' => [
+                    'required',
+                    'in:in,out',
+                ],
+
+                'transferAmount' => [
+                    'required',
+                    'numeric',
+                    'gt:0',
+                    'decimal:0,2',
+                    'max:9999999999999.99',
+                ],
+
+                'referenceCode' => [
+                    'nullable',
+                    'string',
+                    'max:100',
+                ],
+
+                'description' => [
+                    'nullable',
+                    'string',
+                    'max:5000',
+                ],
+            ]
+        );
 
         if ($validator->fails()) {
+
             return response()->json([
                 'success' => false,
                 'message' => 'Dữ liệu webhook không hợp lệ.',
@@ -91,22 +144,26 @@ class SePayWebhookController extends Controller
 
         $duLieu = $validator->validated();
 
-        // 5. Chỉ tiếp nhận tiền vào.
+        // Giao dich tien ra khong phai thanh toan don.
         if ($duLieu['transferType'] !== 'in') {
+
             return response()->json([
-                'success' => false,
-                'message' => 'Không phải giao dịch tiền vào.',
-            ], 422);
+                'success' => true,
+                'message' => 'Đã bỏ qua giao dịch tiền ra.',
+            ], 200);
         }
 
-        // 6. Đối chiếu tài khoản nhận tiền.
+        // Kiem tra tai khoan nhan tien.
         $soTaiKhoan = trim(
-            (string) config('services.vietqr.account_number', '')
+            (string) config(
+                'services.vietqr.account_number',
+                ''
+            )
         );
 
         if (
-            $soTaiKhoan === '' ||
-            !hash_equals(
+            $soTaiKhoan === ''
+            || !hash_equals(
                 $soTaiKhoan,
                 trim((string) $duLieu['accountNumber'])
             )
@@ -117,28 +174,39 @@ class SePayWebhookController extends Controller
             ], 422);
         }
 
-        // 7. Gọi Service xử lý giao dịch.
         try {
+
+            // Service moi tu phan loai online va COD.
             $ketQua = $xuLySePay->xuLy($duLieu);
 
             return response()->json([
-                'success' => (bool) ($ketQua['success'] ?? false),
-                'message' => $ketQua['message']
+                'success' =>
+                    (bool) ($ketQua['success'] ?? false),
+
+                'message' =>
+                    $ketQua['message']
                     ?? 'Đã tiếp nhận giao dịch.',
-                'trang_thai' => $ketQua['trang_thai'] ?? null,
+
+                'trang_thai' =>
+                    $ketQua['trang_thai'] ?? null,
+
             ], ($ketQua['success'] ?? false) ? 200 : 422);
 
-        } catch (Throwable $e) {
-            // Không ghi API Key hoặc toàn bộ payload vào log.
-            Log::error('Lỗi xử lý webhook SePay', [
-                'exception' => get_class($e),
+        } catch (Throwable $exception) {
+
+            // Khong ghi API key hoac payload nhay cam.
+            Log::error('Loi xu ly webhook SePay', [
+                'exception' => get_class($exception),
+
                 'sepay_id' => $duLieu['id'] ?? null,
             ]);
 
-            // HTTP 503 để phía gửi có thể thử lại.
             return response()->json([
                 'success' => false,
-                'message' => 'Hệ thống chưa xử lý được giao dịch.',
+
+                'message' =>
+                    'Hệ thống chưa xử lý được giao dịch.',
+
             ], 503);
         }
     }

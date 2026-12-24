@@ -10,9 +10,11 @@
         rel="stylesheet">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Lê Gia Phát Water')</title>
-
     <link rel="stylesheet" href="{{ asset('css/storefront.css') }}">
     @stack('styles')
+    <link rel="stylesheet" href="{{ asset('css/header.css') }}">
+
+    
 </head>
 
 <body>
