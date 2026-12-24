@@ -1,15 +1,21 @@
 @php
     $nguoiDung = auth()->user();
+
     $laAdmin = $nguoiDung?->coVaiTro('admin') ?? false;
     $laNhanVien = $nguoiDung?->coVaiTro('nhan_vien') ?? false;
     $laGiaoHang = $nguoiDung?->coVaiTro('giao_hang') ?? false;
 
     $tenNguoiDung = $nguoiDung->name ?? 'Người dùng';
-    $chuCaiDau = mb_strtoupper(mb_substr($tenNguoiDung, 0, 1));
+
+    $chuCaiDau = mb_strtoupper(
+        mb_substr($tenNguoiDung, 0, 1)
+    );
 
     $vaiTroHienThi = $laAdmin
         ? 'Quản trị viên'
-        : ($laNhanVien ? 'Nhân viên' : ($laGiaoHang ? 'Giao hàng' : 'Người dùng'));
+        : ($laNhanVien
+            ? 'Nhân viên'
+            : ($laGiaoHang ? 'Giao hàng' : 'Người dùng'));
 
     $trangDau = $laGiaoHang
         ? route('giao-hang.don-hang.index')
@@ -33,6 +39,7 @@
 <html lang="vi">
 
 <head>
+
     <meta charset="UTF-8">
 
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -50,18 +57,22 @@
     <link rel="stylesheet" href="{{ asset('css/admin.css') }}">
 
     @stack('styles')
+
 </head>
 
 <body>
 
-    {{-- Overlay menu mobile --}}
+    {{-- Overlay mobile --}}
+
     <div class="sidebar-overlay" id="sidebarOverlay" aria-hidden="true">
     </div>
 
     {{-- Sidebar --}}
+
     <aside class="admin-sidebar" id="adminSidebar" aria-label="Menu quản lý">
 
-        {{-- Logo --}}
+        {{-- Logo website --}}
+
         <div class="sidebar-top">
 
             <a href="{{ $trangDau }}" class="sidebar-brand">
@@ -99,11 +110,16 @@
         </div>
 
         {{-- Danh sach menu --}}
+
         <nav class="sidebar-scroll" aria-label="Menu theo vai trò">
 
-            @if ($laAdmin || $laNhanVien)
+            {{-- Bao cao chi danh cho Admin --}}
 
-                <div class="sidebar-heading">Tổng quan</div>
+            @if ($laAdmin)
+
+                <div class="sidebar-heading">
+                    Tổng quan
+                </div>
 
                 <a href="{{ route('quan-ly.bao-cao.index') }}"
                     class="sidebar-link {{ request()->routeIs('quan-ly.bao-cao.*') ? 'active' : '' }}">
@@ -124,9 +140,12 @@
             @endif
 
             {{-- Nhan vien giao hang --}}
+
             @if ($laGiaoHang)
 
-                <div class="sidebar-heading">Giao hàng</div>
+                <div class="sidebar-heading">
+                    Giao hàng
+                </div>
 
                 <a href="{{ route('giao-hang.don-hang.index') }}"
                     class="sidebar-link {{ request()->routeIs('giao-hang.don-hang.*') ? 'active' : '' }}">
@@ -146,9 +165,12 @@
             @endif
 
             {{-- Quan tri he thong --}}
+
             @if ($laAdmin)
 
-                <div class="sidebar-heading">Quản trị hệ thống</div>
+                <div class="sidebar-heading">
+                    Quản trị hệ thống
+                </div>
 
                 <a href="{{ route('quan-ly.sepay.index') }}"
                     class="sidebar-link {{ request()->routeIs('quan-ly.sepay.*') ? 'active' : '' }}">
@@ -205,25 +227,36 @@
             @endif
 
             {{-- Nghiep vu ban hang --}}
+
             @if ($laAdmin || $laNhanVien)
 
-                <div class="sidebar-heading">Nghiệp vụ bán hàng</div>
+                <div class="sidebar-heading">
+                    Nghiệp vụ bán hàng
+                </div>
 
-                <a href="{{ route('quan-ly.danh-muc.index') }}"
-                    class="sidebar-link {{ request()->routeIs('quan-ly.danh-muc.*') ? 'active' : '' }}">
+                {{-- San pham va danh muc chi Admin --}}
 
-                    <i class="bi bi-box-seam"></i>
-                    <span>Quản lý danh mục</span>
+                @if ($laAdmin)
 
-                </a>
+                    <a href="{{ route('quan-ly.danh-muc.index') }}"
+                        class="sidebar-link {{ request()->routeIs('quan-ly.danh-muc.*') ? 'active' : '' }}">
 
-                <a href="{{ route('quan-ly.san-pham.index') }}"
-                    class="sidebar-link {{ request()->routeIs('quan-ly.san-pham.*') ? 'active' : '' }}">
+                        <i class="bi bi-box-seam"></i>
+                        <span>Quản lý danh mục</span>
 
-                    <i class="bi bi-box-seam"></i>
-                    <span>Quản lý sản phẩm</span>
+                    </a>
 
-                </a>
+                    <a href="{{ route('quan-ly.san-pham.index') }}"
+                        class="sidebar-link {{ request()->routeIs('quan-ly.san-pham.*') ? 'active' : '' }}">
+
+                        <i class="bi bi-box-seam"></i>
+                        <span>Quản lý sản phẩm</span>
+
+                    </a>
+
+                @endif
+
+                {{-- POS ban hang --}}
 
                 <a href="{{ route('quan-ly.pos.index') }}"
                     class="sidebar-link {{ request()->routeIs('quan-ly.pos.*') ? 'active' : '' }}">
@@ -233,6 +266,8 @@
 
                 </a>
 
+                {{-- Quan ly tra hang --}}
+
                 <a href="{{ route('quan-ly.tra-hang.index') }}"
                     class="sidebar-link {{ request()->routeIs('quan-ly.tra-hang.*') ? 'active' : '' }}">
 
@@ -240,6 +275,8 @@
                     <span>Quản lý trả hàng</span>
 
                 </a>
+
+                {{-- Khuyen mai va phi giao hang chi Admin --}}
 
                 @if ($laAdmin)
 
@@ -261,6 +298,8 @@
 
                 @endif
 
+                {{-- Quan ly don hang --}}
+
                 <a href="{{ route('quan-ly.don-hang.index') }}"
                     class="sidebar-link {{ request()->routeIs('quan-ly.don-hang.*') ? 'active' : '' }}">
 
@@ -268,6 +307,8 @@
                     <span>Quản lý đơn hàng</span>
 
                 </a>
+
+                {{-- Quan ly cong no --}}
 
                 <a href="{{ route('quan-ly.cong-no.index') }}"
                     class="sidebar-link {{ request()->routeIs('quan-ly.cong-no.*') ? 'active' : '' }}">
@@ -277,6 +318,8 @@
 
                 </a>
 
+                {{-- Quan ly ton kho --}}
+
                 <a href="{{ route('quan-ly.ton-kho.index') }}"
                     class="sidebar-link {{ request()->routeIs('quan-ly.ton-kho.*') ? 'active' : '' }}">
 
@@ -285,6 +328,8 @@
 
                 </a>
 
+                {{-- Quan ly vo binh --}}
+
                 <a href="{{ route('quan-ly.ton-kho-vo-binh.index') }}"
                     class="sidebar-link {{ request()->routeIs('quan-ly.ton-kho-vo-binh.*') ? 'active' : '' }}">
 
@@ -292,6 +337,8 @@
                     <span>Quản lý vỏ bình</span>
 
                 </a>
+
+                {{-- Quan ly nhap kho --}}
 
                 <a href="{{ route('quan-ly.phieu-nhap.index') }}"
                     class="sidebar-link {{ request()->routeIs('quan-ly.phieu-nhap.*') ? 'active' : '' }}">
@@ -303,12 +350,16 @@
 
             @endif
 
-            {{-- Lien ket --}}
-            <div class="sidebar-heading">Liên kết</div>
+            {{-- Lien ket chung --}}
+
+            <div class="sidebar-heading">
+                Liên kết
+            </div>
 
             <a href="{{ route('trang-chu') }}" class="sidebar-link">
 
                 <i class="bi bi-shop"></i>
+
                 <span>Về cửa hàng</span>
 
                 <i class="bi bi-box-arrow-up-right ms-auto sidebar-external"></i>
@@ -318,6 +369,7 @@
         </nav>
 
         {{-- Footer sidebar --}}
+
         <div class="sidebar-footer">
 
             <i class="bi bi-shield-check me-1"></i>
@@ -329,9 +381,11 @@
     </aside>
 
     {{-- Noi dung chinh --}}
+
     <div class="admin-main">
 
         {{-- Header --}}
+
         <header class="admin-header">
 
             <div class="header-left">
@@ -346,6 +400,7 @@
                 <div class="header-title">
 
                     {{ $laGiaoHang ? 'Giao hàng' : 'Hệ thống quản lý' }}
+
                     {{ $tenCongTy }}
 
                 </div>
@@ -373,6 +428,7 @@
                 </div>
 
                 {{-- Dang xuat --}}
+
                 <form method="POST" action="{{ route('dang-xuat') }}" class="m-0">
 
                     @csrf
@@ -395,25 +451,31 @@
         </header>
 
         {{-- Breadcrumb --}}
+
         <nav class="admin-breadcrumb" aria-label="Đường dẫn">
 
             <a href="{{ $trangDau }}">
 
                 <i class="bi bi-house-door me-1"></i>
 
-                {{ $laGiaoHang ? 'Đơn được phân công' : 'Trang quản lý' }}
+                {{ $laGiaoHang
+    ? 'Đơn được phân công'
+    : 'Trang quản lý' }}
 
             </a>
 
             <i class="bi bi-chevron-right" aria-hidden="true"></i>
 
             <span aria-current="page">
+
                 @yield('title', 'Tổng quan')
+
             </span>
 
         </nav>
 
-        {{-- Noi dung cac module --}}
+        {{-- Noi dung module --}}
+
         <main class="admin-content">
 
             @yield('content')

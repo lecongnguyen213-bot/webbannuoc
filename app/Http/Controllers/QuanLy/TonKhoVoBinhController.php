@@ -6,22 +6,57 @@ use App\Http\Controllers\Controller;
 use App\Services\VoBinh\KiemKeVoBinhService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\ValidationException;
 
 class TonKhoVoBinhController extends Controller
 {
-    private function kiemTraQuyen(): void
+    /*
+    |--------------------------------------------------------------------------
+    | KIEM TRA QUYEN XEM TON KHO
+    |--------------------------------------------------------------------------
+    */
+
+    private function kiemTraQuyenXem(): void
     {
+        $nguoiDung = auth()->user();
+
         abort_unless(
-            auth()->check() &&
-            auth()->user()->coVaiTro('admin'),
-            403
+            $nguoiDung &&
+            (
+                $nguoiDung->coVaiTro('admin') ||
+                $nguoiDung->coVaiTro('nhan_vien')
+            ),
+            403,
+            'Bạn không có quyền xem tồn kho vỏ bình.'
         );
     }
 
+    /*
+    |--------------------------------------------------------------------------
+    | KIEM TRA QUYEN KIEM KE
+    |--------------------------------------------------------------------------
+    */
+
+    private function kiemTraQuyenKiemKe(): void
+    {
+        $nguoiDung = auth()->user();
+
+        abort_unless(
+            $nguoiDung &&
+            $nguoiDung->coVaiTro('admin'),
+            403,
+            'Chỉ quản trị viên được thực hiện kiểm kê vỏ bình.'
+        );
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | DANH SACH TON KHO VO BINH
+    |--------------------------------------------------------------------------
+    */
+
     public function index()
     {
-        $this->kiemTraQuyen();
+        $this->kiemTraQuyenXem();
 
         $thuongHieu = DB::table('sanpham')
             ->where('co_vo_binh', 1)
@@ -40,18 +75,23 @@ class TonKhoVoBinhController extends Controller
             ->keyBy('thuong_hieu');
 
         $danhSach = $thuongHieu->map(function ($ma) use ($tonKho) {
+
             $ton = $tonKho->get($ma);
 
             return (object) [
                 'thuong_hieu' => $ma,
+
                 'so_vo_rong' => $ton
                     ? (int) $ton->so_vo_rong
                     : null,
+
                 'da_kiem_ke' => $ton
                     ? (bool) $ton->da_kiem_ke
                     : false,
             ];
         });
+
+        // Lay lich su bien dong ton vo.
 
         $lichSu = DB::table('lichsutonvobinh as ls')
             ->join(
@@ -73,24 +113,33 @@ class TonKhoVoBinhController extends Controller
         );
     }
 
+    /*
+    |--------------------------------------------------------------------------
+    | KIEM KE TON KHO VO BINH
+    |--------------------------------------------------------------------------
+    */
+
     public function kiemKe(
         Request $request,
         KiemKeVoBinhService $service
     ) {
-        $this->kiemTraQuyen();
+        $this->kiemTraQuyenKiemKe();
 
         $duLieu = $request->validate([
+
             'thuong_hieu' => [
                 'required',
                 'string',
                 'max:100',
             ],
+
             'so_vo_thuc_te' => [
                 'required',
                 'integer',
                 'min:0',
                 'max:4294967295',
             ],
+
             'ghi_chu' => [
                 'nullable',
                 'string',
