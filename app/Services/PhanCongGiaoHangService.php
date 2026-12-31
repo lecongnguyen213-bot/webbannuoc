@@ -6,148 +6,235 @@ use Illuminate\Support\Facades\DB;
 
 class PhanCongGiaoHangService
 {
-    /**
-     * Tu dong phan cong nhan vien giao hang.
-     */
+    // Tu dong phan cong nhan vien theo khu vuc.
+
     public function tuDongPhanCong(
         int $donHangId
     ): string {
 
-        return DB::transaction(
-            function () use ($donHangId): string {
+        return DB::transaction(function () use ($donHangId) {
 
-                // Khoa don hang.
-                $donHang = DB::table('donhang')
-                    ->where('id', $donHangId)
-                    ->lockForUpdate()
-                    ->first([
-                        'id',
-                        'ma_don_hang',
-                        'trang_thai',
-                        'tong_tien',
-                        'phuong_thuc_thanh_toan',
-                        'trang_thai_thanh_toan',
-                        'khu_vuc_giao_hang_id',
-                    ]);
+            // Khoa don hang.
 
-                if (!$donHang) {
-                    return 'khongtontai';
-                }
+            $donHang = DB::table('donhang')
+                ->where('id', $donHangId)
+                ->lockForUpdate()
+                ->first();
 
-                // Chan phan cong trung.
-                if (
-                    DB::table('giaohang')
-                        ->where(
-                            'don_hang_id',
-                            $donHangId
-                        )
-                        ->exists()
-                ) {
-                    return 'daphancong';
-                }
+            if (!$donHang) {
+                return 'khongtontai';
+            }
 
-                // Chi phan cong sau khi da chuan bi.
-                if (
-                    $donHang->trang_thai
-                        !== 'dang_chuan_bi'
-                ) {
-                    return 'chuachuanbi';
-                }
+            // Khong ap dung cho POS tai quay.
 
-                // Chuyen khoan phai thanh toan thanh cong.
-                if (
-                    $donHang->phuong_thuc_thanh_toan
-                        === 'chuyen_khoan'
-                    && $donHang->trang_thai_thanh_toan
-                        !== 'da_thanh_toan'
-                ) {
-                    return 'chuathanhtoan';
-                }
-
-                // Giu nguyen quy trinh POS hien tai.
-                $laDonPos = str_starts_with(
+            if (
+                str_starts_with(
                     (string) $donHang->ma_don_hang,
                     'POS-'
-                );
+                )
+            ) {
+                return 'donpos';
+            }
 
-                // Don online lon bat buoc phan cong thu cong.
+            // Kiem tra phan cong hien tai.
+
+            $cacPhanCong = DB::table('giaohang')
+                ->where('don_hang_id', $donHangId)
+                ->lockForUpdate()
+                ->get();
+
+            if ($cacPhanCong->count() > 1) {
+                return 'trungphancong';
+            }
+
+            $phanCong = $cacPhanCong->first();
+
+            if ($phanCong) {
+
                 if (
-                    !$laDonPos
-                    && !app(QuyTacDuyetService::class)
-                        ->donHangTuDuyet(
-                            (float) $donHang->tong_tien
-                        )
+                    $phanCong->trang_thai
+                    === 'giao_that_bai'
                 ) {
                     return 'canphancongthucong';
                 }
 
-                if (!$donHang->khu_vuc_giao_hang_id) {
-                    return 'chuacokhuvuc';
-                }
+                return 'daphancong';
+            }
 
-                // Lay nguoi giao mac dinh cua khu vuc.
-                $khuVuc = DB::table('khu_vuc_giao_hang')
-                    ->where(
-                        'id',
-                        $donHang->khu_vuc_giao_hang_id
+            // Chi phan cong don da xuat kho.
+
+            if (
+                $donHang->trang_thai
+                !== 'dang_chuan_bi'
+            ) {
+                return 'chuachuanbi';
+            }
+
+            // Kiem tra phuong thuc thanh toan.
+
+            if (!in_array(
+                $donHang->phuong_thuc_thanh_toan,
+                ['cod', 'chuyen_khoan'],
+                true
+            )) {
+                return 'phuongthuckhonghople';
+            }
+
+            // SePay phai thanh toan du.
+
+            if (
+                $donHang->phuong_thuc_thanh_toan
+                === 'chuyen_khoan'
+                && $donHang->trang_thai_thanh_toan
+                !== 'da_thanh_toan'
+            ) {
+                return 'chuathanhtoan';
+            }
+
+            // Chi tu dong phan cong don duoi nguong.
+
+            if (
+                !app(QuyTacDuyetService::class)
+                    ->donHangTuDuyet(
+                        (float) $donHang->tong_tien
                     )
-                    ->first([
-                        'nhanviengiaomacdinhid',
-                    ]);
+            ) {
+                return 'canphancongthucong';
+            }
 
-                if (
-                    !$khuVuc
-                    || !$khuVuc->nhanviengiaomacdinhid
-                ) {
-                    return 'chuaconguoi';
-                }
+            if (!$donHang->khu_vuc_giao_hang_id) {
+                return 'chuacokhuvuc';
+            }
 
-                // Kiem tra nhan vien co dung vai tro.
-                $hopLe = DB::table('users')
-                    ->join(
-                        'vaitro',
-                        'vaitro.id',
-                        '=',
-                        'users.vai_tro_id'
-                    )
-                    ->where(
-                        'users.id',
-                        $khuVuc->nhanviengiaomacdinhid
-                    )
-                    ->where(
-                        'vaitro.ma_vai_tro',
-                        'giao_hang'
-                    )
-                    ->exists();
+            // Lay cau hinh khu vuc.
 
-                if (!$hopLe) {
-                    return 'nhanvienkhonghople';
-                }
+            $khuVuc = DB::table('khu_vuc_giao_hang')
+                ->where(
+                    'id',
+                    $donHang->khu_vuc_giao_hang_id
+                )
+                ->lockForUpdate()
+                ->first();
 
-                // Tao phan cong giao hang.
-                $hienTai = now();
+            if (!$khuVuc) {
+                return 'chuacokhuvuc';
+            }
 
-                DB::table('giaohang')->insert([
-                    'don_hang_id' => $donHangId,
+            if (!$khuVuc->trang_thai) {
+                return 'khuvucngunghoatdong';
+            }
 
-                    'nhan_vien_giao_id' =>
-                        $khuVuc->nhanviengiaomacdinhid,
+            if (!$khuVuc->nhanviengiaomacdinhid) {
+                return 'chuaconguoi';
+            }
 
-                    'nguoi_phan_cong_id' => null,
+            // Kiem tra ma vai tro cua tai xe.
 
-                    'trang_thai' => 'cho_giao',
+            $nhanVien = DB::table('users')
+                ->join(
+                    'vaitro',
+                    'vaitro.id',
+                    '=',
+                    'users.vai_tro_id'
+                )
+                ->where(
+                    'users.id',
+                    $khuVuc->nhanviengiaomacdinhid
+                )
+                ->where(
+                    'vaitro.ma_vai_tro',
+                    'giao_hang'
+                )
+                ->select('users.id')
+                ->first();
 
-                    'ngay_phan_cong' => $hienTai,
+            if (!$nhanVien) {
+                return 'nhanvienkhonghople';
+            }
 
-                    'created_at' => $hienTai,
+            $now = now();
 
-                    'updated_at' => $hienTai,
-                ]);
+            // Tao phan cong.
 
-                return 'thanhcong';
+            DB::table('giaohang')->insert([
 
-            },
-            3
-        );
+                'don_hang_id' => $donHangId,
+
+                'nhan_vien_giao_id' =>
+                    $nhanVien->id,
+
+                // Null la he thong tu phan cong.
+
+                'nguoi_phan_cong_id' => null,
+
+                'trang_thai' => 'cho_giao',
+
+                'ngay_phan_cong' => $now,
+
+                'ghi_chu' =>
+                    'Hệ thống tự động phân công theo khu vực giao hàng.',
+
+                'created_at' => $now,
+
+                'updated_at' => $now,
+
+            ]);
+
+            return 'thanhcong';
+
+        }, 3);
+    }
+
+    // Chuyen ma ket qua thanh thong bao.
+
+    public static function thongBao(
+        ?string $ketQua
+    ): string {
+
+        return match ($ketQua) {
+
+            'thanhcong' =>
+                'Đã tự động phân công tài xế.',
+
+            'daphancong' =>
+                'Đơn hàng đã được phân công.',
+
+            'canphancongthucong' =>
+                'Đơn hàng cần được phân công thủ công.',
+
+            'chuacokhuvuc' =>
+                'Đơn hàng chưa có khu vực giao hàng hợp lệ.',
+
+            'chuaconguoi' =>
+                'Khu vực chưa được cài đặt tài xế mặc định.',
+
+            'khuvucngunghoatdong' =>
+                'Khu vực giao hàng đã ngừng hoạt động.',
+
+            'nhanvienkhonghople' =>
+                'Tài xế mặc định không có vai trò giao hàng hợp lệ.',
+
+            'chuathanhtoan' =>
+                'Đơn chuyển khoản chưa thanh toán đủ.',
+
+            'chuachuanbi' =>
+                'Đơn hàng chưa được chuẩn bị.',
+
+            'donpos' =>
+                'Đơn POS không cần phân công giao hàng.',
+
+            'trungphancong' =>
+                'Phát hiện nhiều bản ghi phân công, cần kiểm tra.',
+
+            'khongtontai' =>
+                'Không tìm thấy đơn hàng.',
+
+            'phuongthuckhonghople' =>
+                'Phương thức thanh toán không hợp lệ.',
+
+            default =>
+                'Chưa thể tự động phân công. Vui lòng thử lại.',
+
+        };
     }
 }

@@ -8,6 +8,9 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\RedirectResponse;
+use App\Services\PhanCongGiaoHangService;
+use App\Services\QuyTacDuyetService;
+use Illuminate\Support\Facades\Log;
 
 class DonHangController extends Controller
 {
@@ -93,7 +96,7 @@ class DonHangController extends Controller
         // Danh sách nhân viên có vai trò giao hàng.
         $nhanVienGiao = DB::table('users')
             ->join('vaitro', 'users.vai_tro_id', '=', 'vaitro.id')
-            ->where('vaitro.ten_vai_tro', 'Nhân viên giao hàng')
+            ->where('vaitro.ma_vai_tro', 'giao_hang')
             ->select('users.id', 'users.name')
             ->orderBy('users.name')
             ->get();
@@ -338,6 +341,17 @@ class DonHangController extends Controller
             if ($laDonPos) {
                 return 'pos_sai_luong';
             }
+            // Don lon chi cho phep admin xac nhan.
+
+            if (
+                !app(QuyTacDuyetService::class)
+                    ->donHangTuDuyet(
+                        (float) $donHang->tong_tien
+                    )
+                && !Auth::user()?->coVaiTro('admin')
+            ) {
+                return 'can_admin';
+            }
 
             if ($laChuyenKhoan) {
 
@@ -418,6 +432,8 @@ class DonHangController extends Controller
         }
 
         $thongBaoLoi = [
+            'can_admin' =>
+                'Đơn hàng từ 500.000đ phải được quản trị viên xác nhận.',
             'pos_sai_luong' =>
                 'Đơn POS phải được duyệt tại phân hệ công nợ, không sử dụng quy trình giao hàng online.',
             'khong_hop_le' =>
@@ -460,9 +476,13 @@ class DonHangController extends Controller
      * Chuẩn bị đơn hàng và xuất kho.
      * Hỗ trợ cả đơn POS chưa giữ hàng trước đó và đơn thường đã giữ hàng.
      */
-    public static function tuDongChuanBi(int $id): array|string
-    {
-        return DB::transaction(function () use ($id) {
+    public static function tuDongChuanBi(
+        int $id
+    ): array|string {
+
+        // Giai doan 1: Xu ly ton kho.
+
+        $ketQua = DB::transaction(function () use ($id) {
 
             $donHang = DB::table('donhang')
                 ->where('id', $id)
@@ -473,35 +493,50 @@ class DonHangController extends Controller
                 return 'khong_ton_tai';
             }
 
-            if ($donHang->trang_thai !== 'da_xac_nhan') {
-                return 'khong_hop_le';
-            }
-
-            $phuongThuc = strtolower(
-                trim((string) $donHang->phuong_thuc_thanh_toan)
-            );
+            // Chan don POS.
 
             if (
-                in_array(
-                    $phuongThuc,
-                    ['chuyen_khoan', 'chuyenkhoan'],
-                    true
-                ) &&
-                $donHang->trang_thai_thanh_toan !== 'da_thanh_toan'
+                str_starts_with(
+                    (string) $donHang->ma_don_hang,
+                    'POS-'
+                )
+            ) {
+                return 'pos_sai_luong';
+            }
+
+            // Chuyen khoan phai thanh toan thanh cong.
+
+            if (
+                $donHang->phuong_thuc_thanh_toan
+                === 'chuyen_khoan'
+                && $donHang->trang_thai_thanh_toan
+                !== 'da_thanh_toan'
             ) {
                 return 'chua_thanh_toan';
             }
 
-            $laDonPos = str_starts_with((string) $donHang->ma_don_hang, 'POS-');
-            if ($laDonPos) {
-                return 'pos_sai_luong';
+            // Don da chuan bi thi khong xuat kho lan hai.
+
+            if ($donHang->trang_thai === 'dang_chuan_bi') {
+
+                return [
+
+                    'trangthai' => 'thanh_cong',
+
+                    'da_xuat_kho_truoc' => true,
+                ];
             }
-            // Lấy tổng số lượng cần xuất theo sản phẩm.
+
+            if ($donHang->trang_thai !== 'da_xac_nhan') {
+                return 'khong_hop_le';
+            }
+
+            // Tong hop san pham va qua tang.
+
             $sanPhamCanXuat = DB::table('chitietdonhang')
                 ->where('don_hang_id', $id)
-                ->select(
-                    'san_pham_id',
-                    DB::raw('SUM(so_luong) as tong_so_luong')
+                ->selectRaw(
+                    'san_pham_id, SUM(so_luong) as tong_so_luong'
                 )
                 ->groupBy('san_pham_id')
                 ->orderBy('san_pham_id')
@@ -511,10 +546,11 @@ class DonHangController extends Controller
                 return 'khong_co_san_pham';
             }
 
-            // Khóa các dòng tồn kho.
             $ids = $sanPhamCanXuat
                 ->pluck('san_pham_id')
                 ->all();
+
+            // Khoa ton kho.
 
             $tonKho = DB::table('tonkho')
                 ->whereIn('san_pham_id', $ids)
@@ -523,63 +559,100 @@ class DonHangController extends Controller
                 ->get()
                 ->keyBy('san_pham_id');
 
-            // Kiểm tra số lượng tồn và số lượng đã giữ.
+            // Kiem tra toan bo san pham truoc khi xuat.
+
             foreach ($sanPhamCanXuat as $item) {
+
                 $soLuong = (int) $item->tong_so_luong;
-                $dongKho = $tonKho->get($item->san_pham_id);
+
+                $dongKho = $tonKho->get(
+                    $item->san_pham_id
+                );
 
                 if (!$dongKho || $soLuong <= 0) {
                     return 'khong_du_kho';
                 }
 
-                $tonHienTai = (int) $dongKho->so_luong_ton;
-                $giuHienTai = (int) $dongKho->so_luong_giu;
-
-                // Đơn POS chờ xác nhận chưa giữ hàng trước đó (trừ khi đã có so_luong_giu đủ).
-                $daGiuDu = $giuHienTai >= $soLuong;
-                $khaDungDu = ($tonHienTai - $giuHienTai) >= $soLuong;
-
-                if ($tonHienTai < $soLuong || (!$daGiuDu && (!$laDonPos || !$khaDungDu))) {
+                if (
+                    (int) $dongKho->so_luong_ton < $soLuong
+                    || (int) $dongKho->so_luong_giu < $soLuong
+                ) {
                     return 'khong_du_kho';
                 }
             }
 
             $now = now();
 
-            // Xuất kho và giải phóng số lượng giữ (nếu đã giữ).
+            // He thong tu dong thi khong gan ID khach
+            // hang vao nguoi thuc hien xuat kho.
+
+            $nguoiDung = Auth::user();
+
+            $nguoiThucHienId = (
+                $nguoiDung
+                && (
+                    $nguoiDung->coVaiTro('admin')
+                    || $nguoiDung->coVaiTro('nhan_vien')
+                )
+            ) ? $nguoiDung->id : null;
+
             foreach ($sanPhamCanXuat as $item) {
 
                 $sanPhamId = (int) $item->san_pham_id;
+
                 $soLuong = (int) $item->tong_so_luong;
 
                 $dongKho = $tonKho->get($sanPhamId);
 
                 $tonTruoc = (int) $dongKho->so_luong_ton;
+
                 $tonSau = $tonTruoc - $soLuong;
-                $giuTruoc = (int) $dongKho->so_luong_giu;
-                $giuSau = $giuTruoc >= $soLuong ? ($giuTruoc - $soLuong) : $giuTruoc;
+
+                $giuSau =
+                    (int) $dongKho->so_luong_giu
+                    - $soLuong;
+
+                // Xuat hang va giai phong so luong giu.
 
                 DB::table('tonkho')
                     ->where('san_pham_id', $sanPhamId)
                     ->update([
+
                         'so_luong_ton' => $tonSau,
+
                         'so_luong_giu' => $giuSau,
+
                         'updated_at' => $now,
                     ]);
 
+                // Luu lich su kho.
+
                 DB::table('lichsukho')->insert([
+
                     'san_pham_id' => $sanPhamId,
-                    'nguoi_thuc_hien_id' => Auth::id(),
+
+                    'nguoi_thuc_hien_id' =>
+                        $nguoiThucHienId,
+
                     'loai_bien_dong' => 'xuat_ban',
+
                     'so_luong' => $soLuong,
+
                     'ton_truoc' => $tonTruoc,
+
                     'ton_sau' => $tonSau,
+
                     'don_hang_id' => $id,
-                    'ma_tham_chieu' => $donHang->ma_don_hang,
+
+                    'ma_tham_chieu' =>
+                        $donHang->ma_don_hang,
+
                     'ghi_chu' =>
-                        'Xuất kho khi bắt đầu chuẩn bị đơn hàng '
+                        'Xuất kho chuẩn bị đơn hàng '
                         . $donHang->ma_don_hang,
+
                     'created_at' => $now,
+
                     'updated_at' => $now,
                 ]);
             }
@@ -587,92 +660,138 @@ class DonHangController extends Controller
             DB::table('donhang')
                 ->where('id', $id)
                 ->update([
+
                     'trang_thai' => 'dang_chuan_bi',
+
                     'updated_at' => $now,
                 ]);
 
-            // Tự phân công sau khi xuất kho thành công.
-            $phanCong = app(
-                \App\Services\PhanCongGiaoHangService::class
-            )->tuDongPhanCong($id);
-
             return [
+
                 'trangthai' => 'thanh_cong',
-                'phancong' => $phanCong,
+
+                'da_xuat_kho_truoc' => false,
             ];
 
         }, 3);
+
+        if (!is_array($ketQua)) {
+            return $ketQua;
+        }
+
+        // Giai doan 2: Phan cong sau khi xuat kho
+        // thanh cong va transaction da ket thuc.
+
+        try {
+
+            $phanCong = app(PhanCongGiaoHangService::class)
+                ->tuDongPhanCong($id);
+
+            if (
+                !in_array(
+                    $phanCong,
+                    [
+                        'thanhcong',
+                        'daphancong',
+                        'canphancongthucong'
+                    ],
+                    true
+                )
+            ) {
+
+                Log::warning(
+                    'Tu dong phan cong giao hang chua thanh cong',
+                    [
+                        'don_hang_id' => $id,
+
+                        'ket_qua' => $phanCong,
+
+                        'ly_do' =>
+                            PhanCongGiaoHangService::thongBao(
+                                $phanCong
+                            ),
+                    ]
+                );
+            }
+
+        } catch (\Throwable $exception) {
+
+            // Loi phan cong khong dao nguoc viec xuat kho.
+
+            report($exception);
+
+            $phanCong = 'loiphancong';
+        }
+
+        $ketQua['phancong'] = $phanCong;
+
+        return $ketQua;
     }
 
-    public function chuanBi(int $id): RedirectResponse
-    {
+    public function chuanBi(
+        int $id
+    ): RedirectResponse {
+
         $ketQua = self::tuDongChuanBi($id);
-
-        $phanCong = is_array($ketQua)
-            ? $ketQua['phancong']
-            : null;
-
-        $ketQua = is_array($ketQua)
-            ? $ketQua['trangthai']
-            : $ketQua;
 
         if ($ketQua === 'khong_ton_tai') {
             abort(404, 'Không tìm thấy đơn hàng.');
         }
 
-        if ($ketQua === 'khong_hop_le') {
-            return redirect()
-                ->route('quan-ly.don-hang.show', $id)
-                ->with(
-                    'error',
-                    'Chỉ có thể chuẩn bị đơn hàng đã được xác nhận.'
-                );
-        }
+        if (!is_array($ketQua)) {
 
-        if ($ketQua === 'khong_co_san_pham') {
-            return redirect()
-                ->route('quan-ly.don-hang.show', $id)
-                ->with(
-                    'error',
-                    'Đơn hàng không có sản phẩm để xuất kho.'
-                );
-        }
+            $thongBao = match ($ketQua) {
 
-        if ($ketQua === 'khong_du_kho') {
-            return redirect()
-                ->route('quan-ly.don-hang.show', $id)
-                ->with(
-                    'error',
-                    'Không đủ tồn kho hoặc số lượng hàng đã giữ để xuất.'
-                );
-        }
+                'khong_hop_le' =>
+                    'Trạng thái đơn hàng không hợp lệ.',
 
-        if ($ketQua === 'chua_thanh_toan') {
-            return redirect()
-                ->route('quan-ly.don-hang.show', $id)
-                ->with(
-                    'error',
-                    'Đơn chuyển khoản chưa được xác nhận thanh toán, '
-                    . 'không thể chuẩn bị và xuất kho.'
-                );
-        }
-        if ($ketQua === 'pos_sai_luong') {
+                'khong_co_san_pham' =>
+                    'Đơn hàng không có sản phẩm.',
+
+                'khong_du_kho' =>
+                    'Không đủ tồn kho hoặc số lượng hàng đã giữ.',
+
+                'chua_thanh_toan' =>
+                    'Đơn chuyển khoản chưa thanh toán đủ.',
+
+                'pos_sai_luong' =>
+                    'Đơn POS phải bàn giao tại quầy.',
+
+                default =>
+                    'Không thể chuẩn bị đơn hàng.',
+            };
 
             return redirect()
                 ->route('quan-ly.don-hang.show', $id)
-                ->with(
-                    'error',
-                    'Đơn POS phải được bàn giao tại quầy.'
-                );
+                ->with('error', $thongBao);
         }
+
+        $phanCong = $ketQua['phancong'] ?? null;
+
+        $tienTo = !empty(
+            $ketQua['da_xuat_kho_truoc']
+        )
+
+            ? 'Đơn đã xuất kho trước đó. '
+
+            : 'Đã xuất kho thành công. ';
+
+        $thongBao = $tienTo
+            . PhanCongGiaoHangService::thongBao($phanCong);
+
+        $loai = in_array(
+            $phanCong,
+            [
+                'thanhcong',
+                'daphancong',
+                'canphancongthucong'
+            ],
+            true
+        ) ? 'success' : 'error';
+
         return redirect()
             ->route('quan-ly.don-hang.show', $id)
-            ->with(
-                'success',
-                $phanCong === 'thanhcong'
-                ? 'Đã xuất kho và tự động phân công nhân viên giao hàng.'
-                : 'Đã xuất kho. Chưa tự phân công được nhân viên; vui lòng phân công thủ công.'
-            );
+            ->with($loai, $thongBao);
     }
 
     /**
@@ -682,98 +801,298 @@ class DonHangController extends Controller
         Request $request,
         int $id
     ): RedirectResponse {
+
         $data = $request->validate([
+
             'nhan_vien_giao_id' => [
                 'required',
                 'integer',
                 'exists:users,id',
             ],
+
+            'xac_nhan_hang_ve' => [
+                'nullable',
+                'boolean',
+            ],
         ]);
 
-        $ketQua = DB::transaction(function () use ($id, $data) {
+        $laAdmin = Auth::user()?->coVaiTro('admin');
 
-            $donHang = DB::table('donhang')
-                ->where('id', $id)
-                ->lockForUpdate()
-                ->first();
+        $ketQua = DB::transaction(
+            function () use ($id, $data, $laAdmin) {
 
-            if (!$donHang) {
-                return 'khong_ton_tai';
-            }
+                $donHang = DB::table('donhang')
+                    ->where('id', $id)
+                    ->lockForUpdate()
+                    ->first();
 
-            if ($donHang->trang_thai !== 'dang_chuan_bi') {
-                return 'khong_hop_le';
-            }
+                if (!$donHang) {
+                    return 'khong_ton_tai';
+                }
 
-            $nhanVien = DB::table('users')
-                ->join(
-                    'vaitro',
-                    'users.vai_tro_id',
-                    '=',
-                    'vaitro.id'
-                )
-                ->where('users.id', $data['nhan_vien_giao_id'])
-                ->where(
-                    'vaitro.ten_vai_tro',
-                    'Nhân viên giao hàng'
-                )
-                ->select('users.id')
-                ->first();
+                if (
+                    str_starts_with(
+                        (string) $donHang->ma_don_hang,
+                        'POS-'
+                    )
+                ) {
+                    return 'khong_hop_le';
+                }
 
-            if (!$nhanVien) {
-                return 'nhan_vien_khong_hop_le';
-            }
+                // Don lon chi admin duoc phan cong.
+    
+                if (
+                    !app(QuyTacDuyetService::class)
+                        ->donHangTuDuyet(
+                            (float) $donHang->tong_tien
+                        )
+                    && !$laAdmin
+                ) {
+                    return 'can_admin';
+                }
 
-            $daPhanCong = DB::table('giaohang')
-                ->where('don_hang_id', $id)
-                ->exists();
+                if (
+                    $donHang->phuong_thuc_thanh_toan
+                    === 'chuyen_khoan'
+                    && $donHang->trang_thai_thanh_toan
+                    !== 'da_thanh_toan'
+                ) {
+                    return 'chua_thanh_toan';
+                }
 
-            if ($daPhanCong) {
-                return 'da_phan_cong';
-            }
+                $cacPhanCong = DB::table('giaohang')
+                    ->where('don_hang_id', $id)
+                    ->lockForUpdate()
+                    ->get();
 
-            $now = now();
+                if ($cacPhanCong->count() > 1) {
+                    return 'trung_phan_cong';
+                }
 
-            DB::table('giaohang')->insert([
-                'don_hang_id' => $id,
-                'nhan_vien_giao_id' => $nhanVien->id,
-                'nguoi_phan_cong_id' => Auth::id(),
-                'trang_thai' => 'cho_giao',
-                'ngay_phan_cong' => $now,
-                'created_at' => $now,
-                'updated_at' => $now,
-            ]);
+                $phanCong = $cacPhanCong->first();
 
-            return 'thanh_cong';
+                $giaoLai = $phanCong
+                    && $phanCong->trang_thai
+                    === 'giao_that_bai';
 
-        }, 3);
+                // Kiem tra dieu kien giao lai.
+    
+                if ($giaoLai) {
+
+                    if (!$laAdmin) {
+                        return 'can_admin';
+                    }
+
+                    if ($donHang->trang_thai !== 'dang_giao') {
+                        return 'khong_hop_le';
+                    }
+
+                    if (empty($data['xac_nhan_hang_ve'])) {
+                        return 'chua_nhan_hang_ve';
+                    }
+
+                    // Khong tu giao lai neu lan giao cu
+                    // da ghi nhan tien hoac vo binh.
+    
+                    $coGiaoDichTien = DB::table('thanhtoan')
+                        ->where('don_hang_id', $id)
+                        ->where(
+                            'ma_tham_chieu',
+                            'GH_' . $phanCong->id
+                        )
+                        ->where('trang_thai', 'thanh_cong')
+                        ->exists();
+
+                    $coGiaoDichVo = DB::table('giaodichvobinh')
+                        ->where('don_hang_id', $id)
+                        ->exists();
+
+                    if ($coGiaoDichTien || $coGiaoDichVo) {
+                        return 'can_doi_soat_truoc';
+                    }
+
+                } else {
+
+                    if (
+                        $donHang->trang_thai
+                        !== 'dang_chuan_bi'
+                    ) {
+                        return 'khong_hop_le';
+                    }
+
+                    if ($phanCong) {
+                        return 'da_phan_cong';
+                    }
+                }
+
+                // Xac minh nhan vien bang ma vai tro.
+    
+                $nhanVien = DB::table('users')
+                    ->join(
+                        'vaitro',
+                        'users.vai_tro_id',
+                        '=',
+                        'vaitro.id'
+                    )
+                    ->where(
+                        'users.id',
+                        $data['nhan_vien_giao_id']
+                    )
+                    ->where(
+                        'vaitro.ma_vai_tro',
+                        'giao_hang'
+                    )
+                    ->select('users.id')
+                    ->first();
+
+                if (!$nhanVien) {
+                    return 'nhan_vien_khong_hop_le';
+                }
+
+                $now = now();
+
+                if ($giaoLai) {
+
+                    // Giu lich su cu trong ghi chu.
+    
+                    $ghiChu = trim(
+                        (string) $phanCong->ghi_chu
+                        . "\n"
+                        . 'Admin xác nhận hàng đã về kho.'
+                        . "\n"
+                        . 'Tài xế lần trước: #'
+                        . $phanCong->nhan_vien_giao_id
+                        . "\n"
+                        . 'Phân công giao lại lúc: '
+                        . $now->format('d/m/Y H:i:s')
+                    );
+
+                    // Su dung phan cong hien tai,
+                    // khong tao them giao hang trung.
+    
+                    DB::table('giaohang')
+                        ->where('id', $phanCong->id)
+                        ->update([
+
+                            'nhan_vien_giao_id' =>
+                                $nhanVien->id,
+
+                            'nguoi_phan_cong_id' =>
+                                Auth::id(),
+
+                            'trang_thai' => 'cho_giao',
+
+                            'ngay_phan_cong' => $now,
+
+                            'ngay_bat_dau' => null,
+
+                            'ngay_hoan_thanh' => null,
+
+                            'ghi_chu' => $ghiChu,
+
+                            'updated_at' => $now,
+                        ]);
+
+                    DB::table('donhang')
+                        ->where('id', $id)
+                        ->update([
+
+                            'trang_thai' => 'dang_chuan_bi',
+
+                            'updated_at' => $now,
+                        ]);
+
+                    return 'giao_lai_thanh_cong';
+                }
+
+                // Phan cong lan dau.
+    
+                DB::table('giaohang')->insert([
+
+                    'don_hang_id' => $id,
+
+                    'nhan_vien_giao_id' =>
+                        $nhanVien->id,
+
+                    'nguoi_phan_cong_id' =>
+                        Auth::id(),
+
+                    'trang_thai' => 'cho_giao',
+
+                    'ngay_phan_cong' => $now,
+
+                    'created_at' => $now,
+
+                    'updated_at' => $now,
+                ]);
+
+                return 'thanh_cong';
+
+            },
+            3
+        );
 
         if ($ketQua === 'khong_ton_tai') {
-            abort(404, 'Không tìm thấy đơn hàng.');
+            abort(404);
+        }
+
+        if ($ketQua === 'can_admin') {
+            abort(
+                403,
+                'Chỉ quản trị viên được thực hiện thao tác này.'
+            );
         }
 
         $thongBao = [
-            'khong_hop_le' =>
-                'Chỉ có thể phân công đơn hàng đang chuẩn bị.',
 
-            'nhan_vien_khong_hop_le' =>
-                'Nhân viên được chọn không có vai trò giao hàng.',
+            'khong_hop_le' =>
+                'Trạng thái đơn hàng không hợp lệ.',
+
+            'chua_thanh_toan' =>
+                'Đơn chuyển khoản chưa thanh toán đủ.',
 
             'da_phan_cong' =>
-                'Đơn hàng này đã được phân công giao hàng.',
+                'Đơn hàng đã được phân công.',
+
+            'trung_phan_cong' =>
+                'Đơn có nhiều bản ghi giao hàng, cần kiểm tra.',
+
+            'chua_nhan_hang_ve' =>
+                'Phải xác nhận đã nhận đủ hàng quay về.',
+
+            'can_doi_soat_truoc' =>
+                'Lần giao trước có giao dịch tiền hoặc vỏ bình. Cần đối soát trước khi giao lại.',
+
+            'nhan_vien_khong_hop_le' =>
+                'Người được chọn không có vai trò giao hàng.',
+
         ];
 
-        if ($ketQua !== 'thanh_cong') {
+        if (
+            $ketQua === 'thanh_cong'
+            || $ketQua === 'giao_lai_thanh_cong'
+        ) {
+
             return redirect()
                 ->route('quan-ly.don-hang.show', $id)
-                ->with('error', $thongBao[$ketQua]);
+                ->with(
+
+                    'success',
+
+                    $ketQua === 'giao_lai_thanh_cong'
+
+                    ? 'Đã phân công giao lại thành công.'
+
+                    : 'Đã phân công tài xế thành công.'
+                );
         }
 
         return redirect()
             ->route('quan-ly.don-hang.show', $id)
             ->with(
-                'success',
-                'Đã phân công nhân viên giao hàng thành công.'
+                'error',
+                $thongBao[$ketQua]
+                ?? 'Không thể phân công giao hàng.'
             );
     }
 }

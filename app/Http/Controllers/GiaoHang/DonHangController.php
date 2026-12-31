@@ -22,6 +22,11 @@ class DonHangController extends Controller
         $donHangs = DB::table('giaohang as gh')
             ->join('donhang as dh', 'dh.id', '=', 'gh.don_hang_id')
             ->where('gh.nhan_vien_giao_id', Auth::id())
+            ->where(
+                'dh.ma_don_hang',
+                'not like',
+                'POS-%'
+            )
             ->select(
                 'gh.id as giao_hang_id',
                 'gh.trang_thai as trang_thai_giao',
@@ -52,6 +57,11 @@ class DonHangController extends Controller
             ->join('donhang as dh', 'dh.id', '=', 'gh.don_hang_id')
             ->where('dh.id', $id)
             ->where('gh.nhan_vien_giao_id', Auth::id())
+            ->where(
+                'dh.ma_don_hang',
+                'not like',
+                'POS-%'
+            )
             ->select(
                 'dh.*',
                 'gh.id as giao_hang_id',
@@ -117,7 +127,23 @@ class DonHangController extends Controller
             if (!$donHang) {
                 return 'khong_ton_tai';
             }
+            if (
+                str_starts_with(
+                    (string) $donHang->ma_don_hang,
+                    'POS-'
+                )
+            ) {
+                return 'khong_hop_le';
+            }
 
+            if (
+                $donHang->phuong_thuc_thanh_toan
+                === 'chuyen_khoan'
+                && $donHang->trang_thai_thanh_toan
+                !== 'da_thanh_toan'
+            ) {
+                return 'chua_thanh_toan';
+            }
             $giaoHang = DB::table('giaohang')
                 ->where('don_hang_id', $id)
                 ->where('nhan_vien_giao_id', Auth::id())
@@ -172,7 +198,15 @@ class DonHangController extends Controller
                     'Đơn hàng không ở trạng thái chờ giao.'
                 );
         }
+        if ($ketQua === 'chua_thanh_toan') {
 
+            return redirect()
+                ->route('giao-hang.don-hang.show', $id)
+                ->with(
+                    'error',
+                    'Đơn chuyển khoản chưa được thanh toán đầy đủ.'
+                );
+        }
         return redirect()
             ->route('giao-hang.don-hang.show', $id)
             ->with(
@@ -198,7 +232,14 @@ class DonHangController extends Controller
             if (!$donHang) {
                 return 'khong_ton_tai';
             }
-
+            if (
+                str_starts_with(
+                    (string) $donHang->ma_don_hang,
+                    'POS-'
+                )
+            ) {
+                return 'khong_hop_le';
+            }
             $giaoHang = DB::table('giaohang')
                 ->where('don_hang_id', $id)
                 ->where('nhan_vien_giao_id', Auth::id())
@@ -735,11 +776,11 @@ class DonHangController extends Controller
             if (
                 !is_array($thongTin) ||
                 !isset(
-                    $thongTin['thuong_hieu'],
-                    $thongTin['so_binh'],
-                    $thongTin['so_vo_doi'],
-                    $thongTin['muc_coc']
-                ) ||
+                $thongTin['thuong_hieu'],
+                $thongTin['so_binh'],
+                $thongTin['so_vo_doi'],
+                $thongTin['muc_coc']
+            ) ||
                 !is_array($thongTin['muc_coc'])
             ) {
                 throw ValidationException::withMessages([
@@ -824,9 +865,9 @@ class DonHangController extends Controller
                 if (
                     !is_array($dong) ||
                     !isset(
-                        $dong['so_luong'],
-                        $dong['tien_coc']
-                    )
+                    $dong['so_luong'],
+                    $dong['tien_coc']
+                )
                 ) {
                     throw ValidationException::withMessages([
                         'vo_thuc_nhan' =>
@@ -995,5 +1036,112 @@ class DonHangController extends Controller
         }
 
         return $soTienThucThu;
+    }
+    // Ghi nhan giao hang that bai.
+
+    public function giaoThatBai(
+        Request $request,
+        int $id
+    ): RedirectResponse {
+
+        $data = $request->validate([
+
+            'ly_do' => [
+                'required',
+                'string',
+                'max:1000',
+            ],
+
+            'xac_nhan_chua_giao' => [
+                'required',
+                'accepted',
+            ],
+        ]);
+
+        DB::transaction(function () use ($id, $data) {
+
+            $donHang = DB::table('donhang')
+                ->where('id', $id)
+                ->lockForUpdate()
+                ->first();
+
+            abort_if(!$donHang, 404);
+
+            $giaoHang = DB::table('giaohang')
+                ->where('don_hang_id', $id)
+                ->where('nhan_vien_giao_id', Auth::id())
+                ->lockForUpdate()
+                ->first();
+
+            abort_if(!$giaoHang, 403);
+
+            if (
+                str_starts_with(
+                    (string) $donHang->ma_don_hang,
+                    'POS-'
+                )
+                || $donHang->trang_thai !== 'dang_giao'
+                || $giaoHang->trang_thai !== 'dang_giao'
+            ) {
+
+                throw ValidationException::withMessages([
+
+                    'ly_do' =>
+                        'Đơn hàng không ở trạng thái có thể báo giao thất bại.',
+                ]);
+            }
+
+            $now = now();
+
+            $ghiChu = trim(
+
+                (string) $giaoHang->ghi_chu
+
+                . "\n"
+
+                . 'Giao thất bại lúc: '
+
+                . $now->format('d/m/Y H:i:s')
+
+                . "\n"
+
+                . 'Tài xế: #' . Auth::id()
+
+                . "\n"
+
+                . 'Lý do: ' . $data['ly_do']
+            );
+
+            DB::table('giaohang')
+                ->where('id', $giaoHang->id)
+                ->update([
+
+                    'trang_thai' =>
+                        'giao_that_bai',
+
+                    'ngay_hoan_thanh' => $now,
+
+                    'ghi_chu' => $ghiChu,
+
+                    'updated_at' => $now,
+                ]);
+
+            // Khong tu huy don.
+            // Khong hoan tien.
+            // Khong cap nhat ton kho.
+            // Cho admin kiem tra hang quay ve.
+
+        }, 3);
+
+        return redirect()
+            ->route('giao-hang.don-hang.show', $id)
+            ->with(
+
+                'success',
+
+                'Đã ghi nhận giao hàng thất bại. '
+                . 'Vui lòng bàn giao hàng về cửa hàng '
+                . 'và chờ quản trị viên xử lý.'
+            );
     }
 }

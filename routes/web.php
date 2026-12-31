@@ -504,7 +504,15 @@ Route::middleware([
             GiaoHangDonHangController::class,
             'hoanThanh'
         ])->whereNumber('id')->name('don-hang.hoan-thanh');
-
+        Route::post(
+            '/don-hang/{id}/giao-that-bai',
+            [
+                GiaoHangDonHangController::class,
+                'giaoThatBai'
+            ]
+        )
+            ->whereNumber('id')
+            ->name('don-hang.giao-that-bai');
     });
 
 /*
