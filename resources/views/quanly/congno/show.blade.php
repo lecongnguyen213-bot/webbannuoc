@@ -14,18 +14,47 @@
                     <div class="col-md-4"><strong>Khách hàng:</strong> {{ $congNo->khachHang?->name }}</div>
                     <div class="col-md-4"><strong>Đơn hàng:</strong> {{ $congNo->donHang?->ma_don_hang }}</div>
                     <div class="col-md-4"><strong>Trạng thái:</strong>
-                        {{ $congNo->da_qua_han ? 'Quá hạn' : $congNo->trang_thai }}</div>
+                        {{ $congNo->da_qua_han ? 'Quá hạn' : $congNo->trang_thai }}
+                    </div>
                     <div class="col-md-4"><strong>Tổng phải thu:</strong>
-                        {{ number_format((float) $congNo->tong_phai_thu, 0, ',', '.') }}đ</div>
+                        {{ number_format((float) $congNo->tong_phai_thu, 0, ',', '.') }}đ
+                    </div>
                     <div class="col-md-4"><strong>Đã thu:</strong>
-                        {{ number_format($congNo->so_tien_da_tra, 0, ',', '.') }}đ</div>
+                        {{ number_format($congNo->so_tien_da_tra, 0, ',', '.') }}đ
+                    </div>
                     <div class="col-md-4"><strong>Còn nợ:</strong> <span
                             class="text-danger fw-bold">{{ number_format($congNo->so_tien_con_no, 0, ',', '.') }}đ</span>
                     </div>
                     <div class="col-md-6"><strong>Hạn thanh toán:</strong>
-                        {{ $congNo->han_thanh_toan?->format('d/m/Y H:i') }}</div>
-                    <div class="col-md-6"><strong>Người duyệt:</strong> {{ $congNo->khachHang?->khachHangId ?? 'Chưa duyệt' }}
-                    <div>ID khach hang: {{ $congNo->khachHang?->id ?? 'Chưa có' }}</div>
+                        {{ $congNo->han_thanh_toan?->format('d/m/Y H:i') }}
+                    </div>
+                    <div class="col-md-6">
+
+                        <strong>Người duyệt:</strong>
+
+                        @if ($congNo->nguoiDuyet)
+
+                            {{ $congNo->nguoiDuyet->name }}
+
+                        @elseif ($congNo->ngay_duyet)
+
+                            Hệ thống tự động
+
+                        @else
+
+                            Chưa duyệt
+
+                        @endif
+
+                    </div>
+
+                    <div class="col-md-6">
+
+                        <strong>Ngày duyệt:</strong>
+
+                        {{ $congNo->ngay_duyet?->format('d/m/Y H:i')
+        ?? 'Chưa duyệt' }}
+
                     </div>
                 </div>
             </div>

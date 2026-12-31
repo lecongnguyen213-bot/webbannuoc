@@ -6,10 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\QuanLy\LuuDonPosRequest;
 use App\Services\PosDonHangService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Validation\ValidationException;
-use Throwable;
 
 class PosDonHangController extends Controller
 {
@@ -18,67 +17,109 @@ class PosDonHangController extends Controller
     ) {
     }
 
-    /**
-     * Tạo đơn bán hàng POS.
-     */
+    // Tao don ban hang POS.
+
     public function luuDon(
         LuuDonPosRequest $request
     ): JsonResponse {
+
         $donHang = $this->posService->luuDon(
             $request->validated(),
             (int) Auth::id()
         );
 
-        $choDuyet = $donHang->trang_thai === 'cho_xac_nhan';
+        $choDuyet = $donHang->trang_thai
+            === 'cho_xac_nhan';
+
+        $thongBao = match ($donHang->trang_thai) {
+
+            'cho_xac_nhan' =>
+                'Đã tạo đơn POS, đang chờ duyệt công nợ.',
+
+            'da_xac_nhan' =>
+                'Đơn đã được duyệt, đang chờ bàn giao hàng.',
+
+            'da_giao' =>
+                $donHang->trang_thai_thanh_toan
+                    === 'da_thanh_toan'
+                    ? 'Đã hoàn tất bán hàng và thanh toán.'
+                    : 'Đã hoàn tất bán hàng và ghi nhận công nợ.',
+
+            'da_huy' =>
+                'Đơn hàng này đã bị hủy.',
+
+            default =>
+                'Đã lưu đơn bán hàng POS.',
+        };
 
         return response()->json([
+
             'thanh_cong' => true,
-            'thong_bao' => $choDuyet
-                ? 'Đã tạo đơn, đang chờ duyệt công nợ.'
-                : 'Đã hoàn tất đơn bán hàng.',
+
+            'thong_bao' => $thongBao,
+
             'du_lieu' => [
+
                 'don_hang_id' => $donHang->id,
-                'ma_don_hang' => $donHang->ma_don_hang,
-                'tong_tien' => $donHang->tong_tien,
-                'trang_thai' => $donHang->trang_thai,
+
+                'ma_don_hang' =>
+                    $donHang->ma_don_hang,
+
+                'tong_tien' =>
+                    $donHang->tong_tien,
+
+                'trang_thai' =>
+                    $donHang->trang_thai,
+
                 'trang_thai_thanh_toan' =>
                     $donHang->trang_thai_thanh_toan,
+
                 'can_duyet_cong_no' => $choDuyet,
             ],
+
         ], 201);
     }
 
-    /**
-     * Quản lý duyệt công nợ.
-     */
+    // Quan tri vien duyet cong no.
+
     public function duyetCongNo(
         int $donHangId
     ): JsonResponse {
+
         $donHang = $this->posService->duyetCongNo(
             $donHangId,
             (int) Auth::id()
         );
 
         return response()->json([
+
             'thanh_cong' => true,
+
             'thong_bao' =>
                 'Đã duyệt công nợ và giữ hàng trong kho.',
+
             'du_lieu' => [
+
                 'don_hang_id' => $donHang->id,
-                'ma_don_hang' => $donHang->ma_don_hang,
-                'trang_thai' => $donHang->trang_thai,
+
+                'ma_don_hang' =>
+                    $donHang->ma_don_hang,
+
+                'trang_thai' =>
+                    $donHang->trang_thai,
             ],
         ]);
     }
 
-    /**
-     * Quản lý từ chối công nợ.
-     */
+    // Quan tri vien tu choi cong no.
+
     public function tuChoiCongNo(
         Request $request,
         int $donHangId
     ): JsonResponse {
+
         $duLieu = $request->validate([
+
             'ly_do' => [
                 'required',
                 'string',
@@ -93,35 +134,67 @@ class PosDonHangController extends Controller
         );
 
         return response()->json([
+
             'thanh_cong' => true,
-            'thong_bao' => 'Đã từ chối yêu cầu công nợ.',
+
+            'thong_bao' =>
+                'Đã từ chối yêu cầu công nợ.',
+
             'du_lieu' => [
+
                 'don_hang_id' => $donHang->id,
-                'ma_don_hang' => $donHang->ma_don_hang,
-                'trang_thai' => $donHang->trang_thai,
+
+                'ma_don_hang' =>
+                    $donHang->ma_don_hang,
+
+                'trang_thai' =>
+                    $donHang->trang_thai,
             ],
         ]);
     }
 
-    /**
-     * Nhân viên bàn giao hàng sau khi công nợ được duyệt.
-     */
+    // Ban giao hang tai quay.
+
     public function banGiaoHang(
+        Request $request,
         int $donHangId
-    ): JsonResponse {
+    ): JsonResponse|RedirectResponse {
+
         $donHang = $this->posService->banGiaoHang(
             $donHangId,
             (int) Auth::id()
         );
 
+        $thongBao =
+            'Đã bàn giao hàng và cập nhật tồn kho.';
+
+        // Ho tro ca form Blade va AJAX.
+
+        if (!$request->expectsJson()) {
+
+            return redirect()
+                ->route(
+                    'quan-ly.don-hang.show',
+                    $donHang->id
+                )
+                ->with('success', $thongBao);
+        }
+
         return response()->json([
+
             'thanh_cong' => true,
-            'thong_bao' =>
-                'Đã bàn giao hàng và cập nhật tồn kho.',
+
+            'thong_bao' => $thongBao,
+
             'du_lieu' => [
+
                 'don_hang_id' => $donHang->id,
-                'ma_don_hang' => $donHang->ma_don_hang,
-                'trang_thai' => $donHang->trang_thai,
+
+                'ma_don_hang' =>
+                    $donHang->ma_don_hang,
+
+                'trang_thai' =>
+                    $donHang->trang_thai,
             ],
         ]);
     }

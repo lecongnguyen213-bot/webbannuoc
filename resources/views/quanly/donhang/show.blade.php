@@ -12,6 +12,10 @@
         <h2>Đơn hàng {{ $donHang->ma_don_hang }}</h2>
 
         @php
+            $laDonPos = str_starts_with(
+                (string) $donHang->ma_don_hang,
+                'POS-'
+            );
             $laChuyenKhoan = $donHang->phuong_thuc_thanh_toan === 'chuyen_khoan';
             $daThanhToan = $donHang->trang_thai_thanh_toan === 'da_thanh_toan';
             // Tổng hợp thanh toán từ dữ liệu đã được Controller cung cấp.
@@ -192,8 +196,97 @@
             </div>
         @endif
 
-        {{-- Xác nhận đơn hàng --}}
-        @if ($donHang->trang_thai === 'cho_xac_nhan')
+        {{-- Xu ly rieng cho don POS --}}
+
+        @if ($laDonPos)
+
+            @if ($donHang->trang_thai === 'cho_xac_nhan')
+
+                <div class="alert alert-warning">
+
+                    <h5>Đơn POS đang chờ duyệt</h5>
+
+                    <p>
+                        Đơn hàng chưa được phép bàn giao.
+                        Vui lòng xử lý yêu cầu tại phân hệ công nợ.
+                    </p>
+
+                    @if ($congNoPos)
+
+                        <a href="{{ route(
+                                'quan-ly.cong-no.show',
+                                $congNoPos->id
+                            ) }}" class="btn btn-warning">
+                            Xem công nợ
+                        </a>
+
+                    @else
+
+                        <p class="mb-0">
+                            Không tìm thấy yêu cầu công nợ.
+                            Vui lòng liên hệ quản trị viên kiểm tra.
+                        </p>
+
+                    @endif
+
+                </div>
+
+            @elseif ($donHang->trang_thai === 'da_xac_nhan')
+
+                <div class="alert alert-success">
+
+                    <h5>Đơn đã được duyệt</h5>
+
+                    <p>
+                        Nhân viên kiểm tra sản phẩm và vỏ bình
+                        trước khi bàn giao tại quầy.
+                    </p>
+
+                    @if (
+                            $congNoPos
+                            && in_array(
+                                $congNoPos->trang_thai,
+                                ['dang_no', 'da_thanh_toan'],
+                                true
+                            )
+                        )
+
+                        <form method="POST" action="{{ route(
+                                'quan-ly.pos.don-hang.ban-giao',
+                                $donHang->id
+                            ) }}" onsubmit="return confirm('Xác nhận đã bàn giao hàng cho khách?')">
+
+                            @csrf
+
+                            <button type="submit" class="btn btn-success">
+                                Xác nhận bàn giao tại quầy
+                            </button>
+
+                        </form>
+
+                    @else
+
+                        <p class="text-danger">
+                            Công nợ chưa đủ điều kiện bàn giao.
+                        </p>
+
+                    @endif
+
+                </div>
+
+            @elseif ($donHang->trang_thai === 'da_giao')
+
+                <div class="alert alert-success">
+
+                    <strong>
+                        Đã hoàn thành bán hàng tại quầy.
+                    </strong>
+
+                </div>
+
+            @endif
+
+        @elseif ($donHang->trang_thai === 'cho_xac_nhan')
             <div class="card border-0 shadow-sm mb-4">
                 <div class="card-body">
 
@@ -307,7 +400,10 @@
         @endif
 
         {{-- Phân công giao hàng --}}
-        @if ($donHang->trang_thai === 'dang_chuan_bi')
+        @if (
+                !$laDonPos
+                && $donHang->trang_thai === 'dang_chuan_bi'
+            )
 
             <div class="card border-0 shadow-sm mb-4">
                 <div class="card-body">

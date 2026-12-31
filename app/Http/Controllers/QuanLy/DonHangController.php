@@ -261,7 +261,19 @@ class DonHangController extends Controller
                 )
                 ->value('tong');
         }
+        $congNoPos = null;
 
+        if (
+            str_starts_with(
+                (string) $donHang->ma_don_hang,
+                'POS-'
+            )
+        ) {
+
+            $congNoPos = DB::table('congno')
+                ->where('don_hang_id', $id)
+                ->first();
+        }
         return view('quanly.donhang.show', compact(
             'donHang',
             'chiTiet',
@@ -270,7 +282,8 @@ class DonHangController extends Controller
             'nhanVienGiao',
             'phanCong',
             'lichSuXuLy',
-            'tienCocThucTe'
+            'tienCocThucTe',
+            'congNoPos'
         ));
     }
 
@@ -322,6 +335,9 @@ class DonHangController extends Controller
             }
 
             $laDonPos = str_starts_with((string) $donHang->ma_don_hang, 'POS-');
+            if ($laDonPos) {
+                return 'pos_sai_luong';
+            }
 
             if ($laChuyenKhoan) {
 
@@ -402,6 +418,8 @@ class DonHangController extends Controller
         }
 
         $thongBaoLoi = [
+            'pos_sai_luong' =>
+                'Đơn POS phải được duyệt tại phân hệ công nợ, không sử dụng quy trình giao hàng online.',
             'khong_hop_le' =>
                 'Đơn hàng không còn ở trạng thái chờ xác nhận.',
 
@@ -475,7 +493,9 @@ class DonHangController extends Controller
             }
 
             $laDonPos = str_starts_with((string) $donHang->ma_don_hang, 'POS-');
-
+            if ($laDonPos) {
+                return 'pos_sai_luong';
+            }
             // Lấy tổng số lượng cần xuất theo sản phẩm.
             $sanPhamCanXuat = DB::table('chitietdonhang')
                 ->where('don_hang_id', $id)
@@ -636,7 +656,15 @@ class DonHangController extends Controller
                     . 'không thể chuẩn bị và xuất kho.'
                 );
         }
+        if ($ketQua === 'pos_sai_luong') {
 
+            return redirect()
+                ->route('quan-ly.don-hang.show', $id)
+                ->with(
+                    'error',
+                    'Đơn POS phải được bàn giao tại quầy.'
+                );
+        }
         return redirect()
             ->route('quan-ly.don-hang.show', $id)
             ->with(

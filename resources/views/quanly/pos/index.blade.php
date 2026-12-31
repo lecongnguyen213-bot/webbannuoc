@@ -745,7 +745,8 @@
                                 <div id="pos-nut-giam-si" class="hidden" style="display:flex;gap:6px">
                                     <button type="button" class="pos-link" data-giam-pt="10">-10%</button>
                                     <button type="button" class="pos-link" data-giam-pt="20">-20%</button>
-                                    <button type="button" class="pos-link" data-giam-pt="0" style="color:#64748b">Bỏ giảm</button>
+                                    <button type="button" class="pos-link" data-giam-pt="0" style="color:#64748b">Bỏ
+                                        giảm</button>
                                 </div>
                             </div>
                             <input id="giam-gia" type="number" min="0" step="1000" value="0" class="pos-input" readonly>
@@ -771,7 +772,7 @@
                             <input id="pos-thanh-toan-truoc" type="number" min="0" value="0" class="pos-input">
                         </div>
                         <div id="pos-khu-vuc-tien-khach-dua" class="pos-field">
-                            <label for="pos-tien-khach-dua" class="pos-label">Tiền khách đưa (đ)</label>
+                            <label for="pos-tien-khach-dua" class="pos-label" >Tiền khách đưa (đ)</label>
                             <input id="pos-tien-khach-dua" type="number" min="0" value="0" class="pos-input">
                             <div class="pos-summary-line"><span>Tiền thối</span><strong id="pos-tien-thoi"
                                     style="color:#16865c">0đ</strong></div>
@@ -848,6 +849,9 @@
 
             const gioHang = new Map();
 
+            const laAdmin = @json(
+                auth()->user()->coVaiTro('admin')
+            );
             const lay = id => document.getElementById(id);
 
             const tien = so =>
@@ -975,7 +979,9 @@
                     return 0;
                 }
 
-                ghiChuGiam.textContent = 'Áp dụng giảm giá trên tiền hàng (đơn giảm giá > 500.000đ sẽ lưu chờ xác nhận).';
+                ghiChuGiam.textContent =
+                    'Áp dụng giảm giá cho khách sỉ. ' +
+                    'Đơn có điều chỉnh giá trị lớn cần admin xử lý.';
                 const nhap = Math.max(0, Number(giamGia.value) || 0);
                 const hopLe = Math.min(tongTienHang, nhap);
                 if (hopLe !== nhap) {
@@ -1083,20 +1089,40 @@
 
                 capNhatTrangThaiNut();
 
-                if (khachSi && conNo > 0) {
+                if (choXacNhanDieuChinh && !laAdmin) {
+
                     thongBao.textContent =
-                        'Cần phê duyệt công nợ: ' + tien(conNo);
+                        'Đơn có điều chỉnh giá trị lớn. ' +
+                        'Vui lòng yêu cầu quản trị viên xử lý.';
 
                     thongBao.className =
                         'text-xs text-orange-600';
-                } else if (choXacNhanDieuChinh) {
-                    thongBao.textContent =
-                        'Đơn có điều chỉnh giá > 500.000đ: sẽ lưu ở trạng thái chưa xác nhận.';
 
-                    thongBao.className =
-                        'text-xs text-orange-600';
+                } else if (khachSi && conNo > 0) {
+
+                    if (conNo < 500000) {
+
+                        thongBao.textContent =
+                            'Công nợ được tự động duyệt: '
+                            + tien(conNo);
+
+                        thongBao.className =
+                            'text-xs text-green-600';
+
+                    } else {
+
+                        thongBao.textContent =
+                            'Cần quản trị viên duyệt công nợ: '
+                            + tien(conNo);
+
+                        thongBao.className =
+                            'text-xs text-orange-600';
+                    }
+
                 } else {
+
                     thongBao.textContent = '';
+
                     thongBao.className = 'text-xs';
                 }
             }
@@ -1477,14 +1503,44 @@
                     return;
                 }
 
+                if (choXacNhanDieuChinh && !laAdmin) {
+
+                    thongBaoLuuDon(
+                        'Đơn có điều chỉnh giá trị lớn cần quản trị viên xử lý.',
+                        true
+                    );
+
+                    return;
+                }
+
+                const soTienConNo = tong - daTra;
+
+                let trangThaiDuKien = 'Thanh toán đủ';
+
+                if (soTienConNo > 0) {
+
+                    trangThaiDuKien = soTienConNo < 500000
+
+                        ? 'Tự động duyệt công nợ: '
+                        + tien(soTienConNo)
+
+                        : 'Chờ quản trị viên duyệt công nợ: '
+                        + tien(soTienConNo);
+                }
+
                 if (!confirm(
+
                     'Xác nhận tạo đơn POS?\n' +
+
                     'Tổng thanh toán: ' + tien(tong) + '\n' +
+
                     'Thu tại quầy: ' + tien(daTra) + '\n' +
-                    (khachSi && daTra < tong
-                        ? 'Đề nghị công nợ: ' + tien(tong - daTra)
-                        : (choXacNhanDieuChinh ? 'Trạng thái: Chờ xác nhận (điều chỉnh giá > 500.000đ)' : 'Thanh toán đủ'))
-                )) return;
+
+                    trangThaiDuKien
+
+                )) {
+                    return;
+                }
 
                 // Giữ nguyên mã yêu cầu khi gửi lại sau lỗi mạng.
                 if (!maYeuCauDangCho) {

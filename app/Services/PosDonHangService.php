@@ -284,14 +284,42 @@ class PosDonHangService
                 );
             }
 
+            // Tinh so tien thuc te con no.
             $soTienConNo = $tongPhaiThu - $daThanhToan;
-            $canDuyetCongNo = $soTienConNo > 0;
+
+            $coCongNo = $soTienConNo > 0;
+
+            // Su dung quy tac duyet tap trung.
+            $tuDuyetCongNo = $coCongNo
+                && app(QuyTacDuyetService::class)
+                    ->congNoTuDuyet($soTienConNo);
+
+            $canDuyetCongNo = $coCongNo
+                && !$tuDuyetCongNo;
+
+            // Kiem soat dieu chinh gia tri lon.
             $coDieuChinhGiaLonHon500k = $giamGia > 0
-                && ($tongTienHang > 500000 || $tongPhaiThu > 500000);
-            $canChoXacNhan = $canDuyetCongNo || $coDieuChinhGiaLonHon500k;
+                && (
+                    $tongTienHang > 500000
+                    || $tongPhaiThu > 500000
+                );
+
+            if (
+                $coDieuChinhGiaLonHon500k
+                && $nhanVien->vaitro?->ma_vai_tro !== 'admin'
+            ) {
+                $this->baoLoi(
+                    'so_tien_giam',
+                    'Đơn hàng có điều chỉnh giá trị lớn cần được quản trị viên trực tiếp xử lý tại POS.'
+                );
+            }
+
+            // Chi tao don cho xac nhan khi cong no can duyet.
+            $canChoXacNhan = $canDuyetCongNo;
+
             $hanCongNo = null;
 
-            if ($canDuyetCongNo) {
+            if ($coCongNo) {
                 if (
                     $khachHang->vaitro?->ma_vai_tro
                     !== 'khach_si'
@@ -350,8 +378,7 @@ class PosDonHangService
                     : 'da_giao',
 
                 'phuong_thuc_thanh_toan' => $phuongThuc,
-
-                'trang_thai_thanh_toan' => $canDuyetCongNo
+                'trang_thai_thanh_toan' => $coCongNo
                     ? 'chua_thanh_toan'
                     : 'da_thanh_toan',
 
@@ -386,23 +413,41 @@ class PosDonHangService
                 ]);
             }
 
-            if ($canDuyetCongNo) {
-                DB::table('congno')->insert([
+            $congNoId = null;
+
+            // Tao cong no cho ca don tu duyet va don cho duyet.
+
+            if ($coCongNo) {
+
+                $congNoId = DB::table('congno')->insertGetId([
+
                     'don_hang_id' => $donHang->id,
+
                     'khach_hang_id' => $khachHang->id,
 
-                    // Tổng đơn, không phải số còn nợ.
+                    // Luu tong don, so no duoc tinh tu giao dich.
                     'tong_phai_thu' => $tongPhaiThu,
 
                     'han_thanh_toan' =>
                         now()->addDays($hanCongNo),
 
-                    'trang_thai' => 'cho_duyet',
+                    'trang_thai' => $tuDuyetCongNo
+                        ? 'dang_no'
+                        : 'cho_duyet',
+
+                    // Null nghia la he thong tu duyet.
                     'nguoi_duyet_id' => null,
-                    'ngay_duyet' => null,
-                    'ghi_chu' =>
-                        'Đề nghị công nợ POS chờ duyệt',
+
+                    'ngay_duyet' => $tuDuyetCongNo
+                        ? now()
+                        : null,
+
+                    'ghi_chu' => $tuDuyetCongNo
+                        ? 'Hệ thống tự duyệt công nợ dưới 500.000đ'
+                        : 'Đề nghị công nợ POS chờ quản trị viên duyệt',
+
                     'created_at' => now(),
+
                     'updated_at' => now(),
                 ]);
             }
@@ -417,7 +462,11 @@ class PosDonHangService
                 );
             }
 
+            // Don thanh toan du hoac cong no tu duyet
+// duoc ban giao truc tiep tai quay.
+
             if (!$canChoXacNhan) {
+
                 $this->xuatKho(
                     $donHang,
                     $nhanVienId,
@@ -428,6 +477,18 @@ class PosDonHangService
                     $donHang,
                     $nhanVienId
                 );
+            }
+
+            // Chi gui email sau khi transaction thanh cong.
+
+            if ($tuDuyetCongNo && $congNoId !== null) {
+
+                DB::afterCommit(function () use ($congNoId) {
+
+                    app(ThongBaoCongNoService::class)
+                        ->guiKhiPhatSinh((int) $congNoId);
+
+                });
             }
 
             return $donHang->refresh();
@@ -504,7 +565,7 @@ class PosDonHangService
                 if (
                     !$ton ||
                     (int) $ton->so_luong_ton
-                        - (int) $ton->so_luong_giu
+                    - (int) $ton->so_luong_giu
                     < (int) $dong->so_luong
                 ) {
                     $this->baoLoi(
@@ -656,9 +717,17 @@ class PosDonHangService
                 ->first();
 
             if (
-                !$congNo ||
-                $congNo->trang_thai !== 'dang_no' ||
-                $donHang->trang_thai !== 'da_xac_nhan'
+                !str_starts_with(
+                    (string) $donHang->ma_don_hang,
+                    'POS-'
+                )
+                || !$congNo
+                || !in_array(
+                    $congNo->trang_thai,
+                    ['dang_no', 'da_thanh_toan'],
+                    true
+                )
+                || $donHang->trang_thai !== 'da_xac_nhan'
             ) {
                 $this->baoLoi(
                     'don_hang',
@@ -805,7 +874,7 @@ class PosDonHangService
                 )
                 : (
                     (int) $ton->so_luong_ton
-                        - (int) $ton->so_luong_giu
+                    - (int) $ton->so_luong_giu
                     >= $soLuong
                 );
 
