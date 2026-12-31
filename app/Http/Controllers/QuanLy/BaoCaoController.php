@@ -102,7 +102,7 @@ class BaoCaoController extends Controller
             ->get();
 
         $congNoQuaHan = $congNo
-            ->filter(fn ($no) => $no->han && Carbon::parse($no->han)->isPast())
+            ->filter(fn($no) => $no->han && Carbon::parse($no->han)->isPast())
             ->sum('con_no');
 
         // Thong ke tai khoan theo vai tro.
@@ -146,7 +146,15 @@ class BaoCaoController extends Controller
             ->groupBy('trang_thai')
             ->pluck('so_luong', 'trang_thai')
             ->all();
+        // Thong ke tra hang.
 
+        $thongKeTraHang = DB::table('yeucautrahang')
+            ->whereBetween('created_at', [$batDau, $ketThuc])
+            ->select('trang_thai')
+            ->selectRaw('COUNT(*) as so_luong')
+            ->groupBy('trang_thai')
+            ->pluck('so_luong', 'trang_thai')
+            ->all();
         // Top san pham ban chay, khong tinh qua tang.
         $banChay = DB::table('chitietdonhang as ct')
             ->join('donhang as d', 'd.id', '=', 'ct.don_hang_id')
@@ -259,7 +267,8 @@ class BaoCaoController extends Controller
             'soLuongDaBan',
             'nhan',
             'doanhThuBieuDo',
-            'donBieuDo'
+            'donBieuDo',
+            'thongKeTraHang',
         ));
     }
 }
